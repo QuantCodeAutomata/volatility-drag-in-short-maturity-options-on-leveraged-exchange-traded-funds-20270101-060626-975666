@@ -1,0 +1,244 @@
+"""Experiment 6: percentage volatility drag of European and down-and-out calls
+(Sections 5 and 6.3, Tables D.2-D.4).
+
+Monte Carlo drags and prices are those saved by ``python -m exp.exp3``.
+"""
+
+from dataclasses import replace
+
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from src import config, drag, fourier
+from src.approximation import (DOWN_AND_OUT, EUROPEAN, european_drag_expansion,
+                               european_ordering_term, percentage_drag)
+from src.models import PARAMETER_SETS, ModelParams
+from src.reporting import (RESULTS_DIR, claim, load_table, range_claim, save_table, verdict,
+                           verdict_counts, worst)
+
+PAYOFF_NAMES = {EUROPEAN: "European", DOWN_AND_OUT: "down-and-out"}
+# Half-units of the last printed digits.
+_ROUNDING = {2: 5e-3, 3: 5e-4, 4: 5e-5}
+
+
+def fourier_drag(params: ModelParams, alpha: float, tau: float) -> float:
+    """Exact European percentage drag from Fourier prices of L and L~."""
+    strike = np.array([config.STRIKE])
+    letf, benchmark = (fourier.european_prices(params, alpha, process, tau, strike)[0]
+                       for process in fourier.PROCESSES)
+    return percentage_drag(letf, benchmark)
+
+
+def ordering_check(comparisons: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """D(-1) - D(3): Monte Carlo of both payoffs, order-tau term of eq. (5.6) and
+    the exact Fourier value of the European drag."""
+    wide = {payoff: frame.set_index(["set", "maturity", "alpha"]).mc_drag
+            for payoff, frame in comparisons.items()}
+    records = []
+    for name, params in PARAMETER_SETS.items():
+        for label, tau in zip(config.MATURITY_LABELS, config.MATURITIES):
+            row = {"set": name, "maturity": label}
+            for payoff, values in wide.items():
+                row[f"mc_difference_{payoff}"] = (
+                    values.loc[(name, label, -1.0)] - values.loc[(name, label, 3.0)])
+            row["order_tau_term"] = european_ordering_term(params, tau)
+            row["fourier_difference"] = (
+                fourier_drag(params, -1.0, tau) - fourier_drag(params, 3.0, tau))
+            records.append(row)
+    return pd.DataFrame(records)
+
+
+def correlation_reversal() -> pd.DataFrame:
+    """H-I at one month with rho = -0.70 and rho = -0.10: order-tau term of
+    eq. (5.6) next to the exact Fourier difference D(-1) - D(3)."""
+    tau = config.MATURITIES[config.MATURITY_LABELS.index("1m")]
+    records = []
+    for rho in (PARAMETER_SETS["H-I"].rho, config.REVERSAL_RHO):
+        params = replace(PARAMETER_SETS["H-I"], rho=rho)
+        records.append({
+            "rho": rho, "order_tau_term": european_ordering_term(params, tau),
+            "fourier_difference": fourier_drag(params, -1.0, tau) - fourier_drag(params, 3.0, tau),
+        })
+    return pd.DataFrame(records)
+
+
+def knockout_gap(comparisons: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Largest |D^DO - D^Eu| of the Monte Carlo drags per maturity (Corollary 5.4)."""
+    index = ["set", "maturity", "alpha"]
+    gap = (comparisons[DOWN_AND_OUT].set_index(index).mc_drag
+           - comparisons[EUROPEAN].set_index(index).mc_drag).abs()
+    return gap.groupby("maturity", sort=False).max().rename("max_abs_gap_pp").reset_index()
+
+
+def error_summary(comparisons: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Largest plug-in and two-term errors and the number of cases in which the
+    two-term expansion is closer, against this run's Monte Carlo drags and against
+    the paper's printed Monte Carlo and plug-in values."""
+    records = []
+    for payoff, comparison in comparisons.items():
+        for source, frame in (("this run", comparison),
+                              ("printed", drag.with_printed_values(comparison))):
+            for label in config.MATURITY_LABELS:
+                selected = frame[frame.maturity == label]
+                records.append({
+                    "payoff": payoff, "monte_carlo": source, "maturity": label,
+                    "max_app_error_pp": selected.app_error.max(),
+                    "max_two_term_error_pp": selected.two_term_error.max(),
+                    **drag.closer_counts(selected),
+                })
+    return pd.DataFrame(records)
+
+
+def _value_claim(name: str, value: float, paper: float, digits: int = 4) -> dict:
+    return claim(name, f"{paper:.{digits}f}", f"{value:.{digits}f}",
+                 verdict(value, paper, rounding=_ROUNDING[digits]))
+
+
+def _count_claim(name: str, count: int, paper: int, total: int) -> dict:
+    return claim(name, f"{paper} of {total}", f"{count} of {total}", count == paper)
+
+
+def _error_claims(comparisons: dict[str, pd.DataFrame], summary: pd.DataFrame) -> list[dict]:
+    """Section 6.3 statements on approximation errors."""
+    european, barrier = comparisons[EUROPEAN], comparisons[DOWN_AND_OUT]
+    three = european[european.maturity == "3m"]
+    maxima = three.groupby("set").app_error.max()
+    claims = [
+        range_claim("European 3m maximum plug-in drag error, sets other than 3/2-II (pp)",
+                    maxima.drop("3/2-II"), 0.1092, 0.6726),
+        _value_claim("European 3m maximum plug-in drag error, 3/2-II (pp)",
+                     maxima["3/2-II"], 3.4074),
+    ]
+    half = european[european.maturity == "0.5m"]
+    for label, mask, bound in (("sets other than 3/2-II", half.set != "3/2-II", 0.013),
+                               ("3/2-II", half.set == "3/2-II", 0.024)):
+        value = half[mask].app_error.max()
+        claims.append(claim(
+            f"European half-month plug-in drag error, {label} (pp)", f"at most {bound:.3f}",
+            f"{value:.4f}", bool(value <= bound + _ROUNDING[3])))
+    claims.append(range_claim(
+        "Down-and-out 3m maximum plug-in drag error per set (pp)",
+        barrier[barrier.maturity == "3m"].groupby("set").app_error.max(), 1.4430, 4.6403))
+
+    rows = summary[(summary.payoff == DOWN_AND_OUT)
+                   & (summary.monte_carlo == "this run")].set_index("maturity")
+    claims += [
+        _count_claim("Down-and-out cases with the two-term expansion (5.5) closer",
+                     int(rows.two_term_closer.sum()), 42, 72),
+        _count_claim("... positive leverage", int(rows.two_term_closer_positive_leverage.sum()),
+                     35, 36),
+        _count_claim("... inverse leverage", int(rows.two_term_closer_inverse.sum()), 7, 36),
+    ]
+    for label, two_term, plugin in zip(
+            config.MATURITY_LABELS, (0.36, 1.35, 5.62), (0.45, 1.33, 4.64)):
+        claims.append(_value_claim(f"Down-and-out {label} maximum error of (5.5) (pp)",
+                                   rows.max_two_term_error_pp[label], two_term, 2))
+        claims.append(_value_claim(f"Down-and-out {label} maximum plug-in error (pp)",
+                                   rows.max_app_error_pp[label], plugin, 2))
+    return claims
+
+
+def _ordering_claims(
+    comparisons: dict[str, pd.DataFrame], ordering: pd.DataFrame, reversal: pd.DataFrame,
+) -> list[dict]:
+    """Section 5.3 and 6.3 statements on the ordering of leverage ratios."""
+    claims = []
+    for payoff, name in PAYOFF_NAMES.items():
+        values = ordering[f"mc_difference_{payoff}"]
+        claims.append(_count_claim(f"Entries with D(-1) > D(3), {name}, Monte Carlo",
+                                   int((values > 0).sum()), len(values), len(values)))
+    barrier = comparisons[DOWN_AND_OUT].set_index(["set", "maturity", "alpha"]).mc_drag
+    for name, inverse, leveraged in (("SS-I", 14.0406, 11.7531), ("H-I", 13.4873, 11.2035),
+                                     ("3/2-I", 13.2235, 11.5416)):
+        claims.append(_value_claim(f"{name} 3m down-and-out drag, alpha = -1 (%)",
+                                   barrier[(name, "3m", -1.0)], inverse))
+        claims.append(_value_claim(f"{name} 3m down-and-out drag, alpha = 3 (%)",
+                                   barrier[(name, "3m", 3.0)], leveraged))
+
+    for payoff, name in PAYOFF_NAMES.items():
+        frame = comparisons[payoff]
+        largest = frame.loc[frame.groupby(["set", "maturity"]).mc_drag.idxmax()].alpha
+        claims.append(_count_claim(f"Entries in which alpha = -2 has the largest drag, {name}",
+                                   int((largest == -2.0).sum()), len(largest), len(largest)))
+    european = comparisons[EUROPEAN]
+    for label, bounds in (("0.5m", (7.90, 11.39)), ("3m", (20.12, 30.73))):
+        values = european[(european.maturity == label) & (european.alpha == -2.0)].mc_drag
+        claims.append(range_claim(f"European {label} drag at alpha = -2 (%)", values,
+                                  *bounds, digits=2))
+
+    month = ordering[ordering.maturity == "1m"]
+    claims.append(range_claim("Order-tau term of (5.6) at one month (pp)",
+                              month.order_tau_term, 0.54, 1.47, digits=2))
+    claims.append(range_claim("Exact Fourier D(-1) - D(3) at one month (pp)",
+                              month.fourier_difference, 0.61, 1.51, digits=2))
+    reversed_row = reversal.iloc[1]
+    claims.append(_value_claim("H-I, rho = -0.10, order-tau term at one month (pp)",
+                               reversed_row.order_tau_term, -0.2301))
+    claims.append(_value_claim("H-I, rho = -0.10, exact Fourier difference at one month (pp)",
+                               reversed_row.fourier_difference, -0.2279))
+    return claims
+
+
+def table_claims(comparisons: dict[str, pd.DataFrame], gaps: pd.DataFrame) -> list[dict]:
+    """Entry-by-entry verdicts of Tables D.2 (European, down-and-out), D.3 and D.4."""
+    claims = []
+    frames = [("Table D.3 Monte Carlo drags", comparisons[EUROPEAN].mc_verdict),
+              ("Table D.3 plug-in drags", comparisons[EUROPEAN].app_verdict),
+              ("Table D.4 Monte Carlo drags", comparisons[DOWN_AND_OUT].mc_verdict),
+              ("Table D.4 plug-in drags", comparisons[DOWN_AND_OUT].app_verdict)]
+    frames += [(f"Table D.2 {PAYOFF_NAMES[payoff]} price gaps", gaps[gaps.payoff == payoff].verdict)
+               for payoff in PAYOFF_NAMES]
+    for title, verdicts in frames:
+        counts = verdict_counts(verdicts)
+        claims.append(claim(
+            f"{title}, entry by entry", f"{len(verdicts)} entries",
+            ", ".join(f"{count} {name}" for name, count in counts.items()), worst(verdicts)))
+    return claims
+
+
+def plot_drags(comparisons: dict[str, pd.DataFrame]) -> None:
+    """Approximation and two-term drags against Monte Carlo."""
+    figure, axes = plt.subplots(1, 2, figsize=(11, 5))
+    for axis, (payoff, frame) in zip(axes, comparisons.items()):
+        axis.scatter(frame.mc_drag, frame.app_drag_unrounded, s=16, label="plug-in (6.1)")
+        axis.scatter(frame.mc_drag, frame.two_term_drag, s=16, marker="x",
+                     label="two-term (5.5)")
+        limit = [0.0, 1.05 * frame[["mc_drag", "two_term_drag", "app_drag_unrounded"]].max().max()]
+        axis.plot(limit, limit, "k:", linewidth=1)
+        axis.set_title(f"{PAYOFF_NAMES[payoff]} calls")
+        axis.set_xlabel("Monte Carlo drag (%)")
+        axis.set_ylabel("approximate drag (%)")
+        axis.legend()
+    figure.suptitle("Percentage volatility drag over six sets, four leverages, three maturities")
+    figure.tight_layout()
+    figure.savefig(RESULTS_DIR / "exp6_drag_accuracy.png", dpi=150)
+    plt.close(figure)
+
+
+def main() -> None:
+    """Build the drag comparisons of both payoffs and save them with the claims."""
+    mc_drags, mc_prices = load_table("exp3_mc_drags"), load_table("exp3_mc_prices")
+    comparisons = {
+        payoff: drag.drag_comparison(mc_drags, payoff, european_drag_expansion)
+        for payoff in PAYOFF_NAMES}
+    save_table(comparisons[EUROPEAN], "exp6_drag_european")
+    save_table(comparisons[DOWN_AND_OUT], "exp6_drag_down_and_out")
+    gaps = save_table(drag.price_gap_table(mc_prices, tuple(PAYOFF_NAMES)), "exp6_price_gaps")
+    ordering = save_table(ordering_check(comparisons), "exp6_ordering")
+    reversal = save_table(correlation_reversal(), "exp6_correlation_reversal")
+    summary = save_table(error_summary(comparisons), "exp6_error_summary")
+    print(save_table(knockout_gap(comparisons), "exp6_knockout_gap").to_string(index=False))
+    claims = (_error_claims(comparisons, summary)
+              + _ordering_claims(comparisons, ordering, reversal)
+              + table_claims(comparisons, gaps))
+    print(save_table(claims, "exp6_claims").to_string(index=False))
+    plot_drags(comparisons)
+
+
+if __name__ == "__main__":
+    main()

@@ -61,6 +61,25 @@ def drag_comparison(
     return pd.DataFrame(records)
 
 
+def with_printed_values(comparison: pd.DataFrame) -> pd.DataFrame:
+    """The comparison with both errors measured against the paper's printed Monte
+    Carlo drags and with its printed plug-in drags, to separate formula
+    differences from Monte Carlo sampling noise."""
+    printed = comparison.copy()
+    printed["app_error"] = (printed.paper_app_drag - printed.paper_mc_drag).abs()
+    printed["two_term_error"] = (printed.two_term_drag - printed.paper_mc_drag).abs()
+    return printed
+
+
+def closer_counts(comparison: pd.DataFrame) -> dict[str, int]:
+    """Cases in which the two-term expansion is closer to Monte Carlo."""
+    closer = comparison.two_term_error < comparison.app_error
+    return {"two_term_closer": int(closer.sum()),
+            "two_term_closer_positive_leverage": int(closer[comparison.alpha > 0].sum()),
+            "two_term_closer_inverse": int(closer[comparison.alpha < 0].sum()),
+            "cases": len(comparison)}
+
+
 def ordering_table(comparison: pd.DataFrame, column: str) -> pd.Series:
     """D(-1) - D(3) of ``column`` for every (set, maturity)."""
     wide = comparison.pivot(index=["set", "maturity"], columns="alpha", values=column)
@@ -70,9 +89,12 @@ def ordering_table(comparison: pd.DataFrame, column: str) -> pd.Series:
 def price_gap_table(mc_prices: pd.DataFrame, payoffs: tuple[str, ...]) -> pd.DataFrame:
     """Largest |C_app - C_MC| / C_MC over leverage ratios, in percent (Table D.2).
 
-    ``mc_prices`` has columns set, alpha, maturity, payoff, process, price.
+    ``mc_prices`` has columns set, alpha, maturity, payoff, process, price,
+    se_pooled.  The gap is graded against the confidence interval implied by the
+    relative standard error of the Monte Carlo price at the worst leverage, taken
+    for both this run and the paper's.
     """
-    indexed = mc_prices.set_index(["set", "maturity", "payoff", "process", "alpha"]).price
+    indexed = mc_prices.set_index(["set", "maturity", "payoff", "process", "alpha"])
     records = []
     for name, params in PARAMETER_SETS.items():
         for m, (label, tau) in enumerate(zip(config.MATURITY_LABELS, config.MATURITIES)):
@@ -80,15 +102,18 @@ def price_gap_table(mc_prices: pd.DataFrame, payoffs: tuple[str, ...]) -> pd.Dat
                 for p, process in enumerate(("L", "ND")):
                     gaps = {}
                     for alpha in config.LEVERAGES:
-                        mc = indexed.loc[(name, label, payoff, process, alpha)]
+                        mc = indexed.price[(name, label, payoff, process, alpha)]
                         app = approximate_price(params, alpha, process, payoff, tau)
                         gaps[alpha] = 100.0 * abs(app - mc) / mc
                     worst_alpha = max(gaps, key=gaps.get)
+                    worst = indexed.loc[(name, label, payoff, process, worst_alpha)]
+                    relative_se = 100.0 * worst.se_pooled / worst.price
                     paper = paper_values.TABLE_D2[name][m][2 * PAYOFFS.index(payoff) + p]
                     records.append({
                         "set": name, "maturity": label, "payoff": payoff, "process": process,
                         "max_gap_pct": gaps[worst_alpha], "alpha_of_max": worst_alpha,
-                        "paper_max_gap_pct": paper,
-                        "verdict": verdict(gaps[worst_alpha], paper, rounding=_ROUNDING_4),
+                        "mc_relative_se_pct": relative_se, "paper_max_gap_pct": paper,
+                        "verdict": verdict(gaps[worst_alpha], paper, relative_se, relative_se,
+                                           _ROUNDING_4),
                     })
     return pd.DataFrame(records)

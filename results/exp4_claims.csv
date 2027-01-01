@@ -1,0 +1,8 @@
+claim,paper,replication,verdict
+Maximum relative price error at 0.5m (%),0.0004 to 0.0126,0.0004 to 0.0126,reproduced
+Maximum relative price error at 1m (%),0.0037 to 0.1065,0.0037 to 0.1065,reproduced
+Maximum relative price error at 3m (%),0.1253 to 2.6553,0.1253 to 2.6553,reproduced
+Error ratios 1m/0.5m,7.58 to 8.44,7.58 to 8.44,reproduced
+Error ratios 3m/1m,20.49 to 33.59,20.49 to 33.59,reproduced
+"Table D.1 maximum errors, entry by entry",36 entries,"36 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
+"Table D.1 error ratios, entry by entry",24 entries,"24 reproduced, 0 partially reproduced, 0 not reproduced",reproduced

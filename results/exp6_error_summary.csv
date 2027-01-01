@@ -1,0 +1,13 @@
+payoff,monte_carlo,maturity,max_app_error_pp,max_two_term_error_pp,two_term_closer,two_term_closer_positive_leverage,two_term_closer_inverse,cases
+EU,this run,0.5m,0.02928352637,0.1661320712,1,1,0,24
+EU,this run,1m,0.1497160775,0.4204037255,1,1,0,24
+EU,this run,3m,3.436736927,1.47549858,10,4,6,24
+EU,printed,0.5m,0.024,0.1600671372,4,4,0,24
+EU,printed,1m,0.1941,0.3901687955,3,1,2,24
+EU,printed,3m,3.4075,1.48808854,10,4,6,24
+DO,this run,0.5m,0.430930512,0.3402502172,10,10,0,24
+DO,this run,1m,1.339890314,1.368157556,12,12,0,24
+DO,this run,3m,4.686207567,5.65326589,17,12,5,24
+DO,printed,0.5m,0.4528,0.3628671372,11,11,0,24
+DO,printed,1m,1.329,1.353868796,14,12,2,24
+DO,printed,3m,4.6403,5.61748854,17,12,5,24

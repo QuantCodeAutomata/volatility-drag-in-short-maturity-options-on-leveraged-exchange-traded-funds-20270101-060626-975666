@@ -1,0 +1,37 @@
+claim,paper,replication,verdict
+"European 3m maximum plug-in drag error, sets other than 3/2-II (pp)",0.1092 to 0.6726,0.1280 to 0.6625,partially reproduced
+"European 3m maximum plug-in drag error, 3/2-II (pp)",3.4074,3.4367,reproduced
+"European half-month plug-in drag error, sets other than 3/2-II (pp)",at most 0.013,0.0293,not reproduced
+"European half-month plug-in drag error, 3/2-II (pp)",at most 0.024,0.0165,reproduced
+Down-and-out 3m maximum plug-in drag error per set (pp),1.4430 to 4.6403,1.4774 to 4.6862,reproduced
+Down-and-out cases with the two-term expansion (5.5) closer,42 of 72,39 of 72,not reproduced
+... positive leverage,35 of 36,34 of 36,not reproduced
+... inverse leverage,7 of 36,5 of 36,not reproduced
+Down-and-out 0.5m maximum error of (5.5) (pp),0.36,0.34,reproduced
+Down-and-out 0.5m maximum plug-in error (pp),0.45,0.43,reproduced
+Down-and-out 1m maximum error of (5.5) (pp),1.35,1.37,reproduced
+Down-and-out 1m maximum plug-in error (pp),1.33,1.34,reproduced
+Down-and-out 3m maximum error of (5.5) (pp),5.62,5.65,reproduced
+Down-and-out 3m maximum plug-in error (pp),4.64,4.69,reproduced
+"Entries with D(-1) > D(3), European, Monte Carlo",18 of 18,18 of 18,reproduced
+"Entries with D(-1) > D(3), down-and-out, Monte Carlo",18 of 18,18 of 18,reproduced
+"SS-I 3m down-and-out drag, alpha = -1 (%)",14.0406,14.0614,reproduced
+"SS-I 3m down-and-out drag, alpha = 3 (%)",11.7531,11.7388,reproduced
+"H-I 3m down-and-out drag, alpha = -1 (%)",13.4873,13.5046,reproduced
+"H-I 3m down-and-out drag, alpha = 3 (%)",11.2035,11.2914,reproduced
+"3/2-I 3m down-and-out drag, alpha = -1 (%)",13.2235,13.2379,reproduced
+"3/2-I 3m down-and-out drag, alpha = 3 (%)",11.5416,11.5671,reproduced
+"Entries in which alpha = -2 has the largest drag, European",18 of 18,18 of 18,reproduced
+"Entries in which alpha = -2 has the largest drag, down-and-out",18 of 18,18 of 18,reproduced
+European 0.5m drag at alpha = -2 (%),7.90 to 11.39,7.90 to 11.38,reproduced
+European 3m drag at alpha = -2 (%),20.12 to 30.73,20.13 to 30.72,reproduced
+Order-tau term of (5.6) at one month (pp),0.54 to 1.47,0.54 to 1.47,reproduced
+Exact Fourier D(-1) - D(3) at one month (pp),0.61 to 1.51,0.61 to 1.51,reproduced
+"H-I, rho = -0.10, order-tau term at one month (pp)",-0.2301,-0.2301,reproduced
+"H-I, rho = -0.10, exact Fourier difference at one month (pp)",-0.2279,-0.2279,reproduced
+"Table D.3 Monte Carlo drags, entry by entry",72 entries,"72 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
+"Table D.3 plug-in drags, entry by entry",72 entries,"72 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
+"Table D.4 Monte Carlo drags, entry by entry",72 entries,"72 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
+"Table D.4 plug-in drags, entry by entry",72 entries,"72 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
+"Table D.2 European price gaps, entry by entry",36 entries,"36 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
+"Table D.2 down-and-out price gaps, entry by entry",36 entries,"33 reproduced, 3 partially reproduced, 0 not reproduced",partially reproduced

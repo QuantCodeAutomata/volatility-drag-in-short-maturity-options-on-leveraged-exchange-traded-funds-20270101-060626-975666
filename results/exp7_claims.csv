@@ -1,0 +1,28 @@
+claim,paper,replication,verdict
+Median lookback / European drag ratio at half a month,one half at leading order,0.518,reproduced
+"SS-I 1m lookback Monte Carlo drag, alpha = 3 (%)",3.9458,3.9464,reproduced
+"Entries with D(3) > D(-1), Monte Carlo",18 of 18,18 of 18,reproduced
+"SS-I 3m lookback drag, alpha = 3 (%)",7.3256,7.3172,reproduced
+"SS-I 3m lookback drag, alpha = -1 (%)",6.8192,6.8243,reproduced
+"3/2-II 3m lookback drag, alpha = 3 (%)",7.7253,7.7336,reproduced
+"3/2-II 3m lookback drag, alpha = -1 (%)",7.6251,7.6182,reproduced
+Order-tau term of (5.8) at one month (pp),-0.53 to -0.26,-0.53 to -0.26,reproduced
+Monte Carlo D(-1) - D(3) at one month (pp),-0.36 to -0.16,-0.36 to -0.16,reproduced
+3/2-II 3m order-tau term of (5.8) (pp),-1.32,-1.32,reproduced
+3/2-II 3m Monte Carlo D(-1) - D(3) (pp),-0.1002,-0.1154,reproduced
+Cases with the two-term expansion (5.7) closer,71 of 72,72 of 72,not reproduced
+0.5m maximum error of (5.7) (pp),0.18,0.18,reproduced
+0.5m maximum plug-in error (pp),0.85,0.85,reproduced
+1m maximum error of (5.7) (pp),0.51,0.51,reproduced
+1m maximum plug-in error (pp),1.78,1.78,reproduced
+3m maximum error of (5.7) (pp),2.58,2.55,reproduced
+3m maximum plug-in error (pp),6.79,6.80,reproduced
+100 tau coefficient of (A.9),0.0869 to 0.2141,0.0869 to 0.2141,reproduced
+Entries with a larger plug-in drag at alpha = -1,18 of 18,18 of 18,reproduced
+Leading plug-in price error of (A.8) at 0.5m (%),3.6 to 6.0,3.6 to 6.0,reproduced
+Leading plug-in price error of (A.8) at 1m (%),5.1 to 8.5,5.1 to 8.5,reproduced
+Leading plug-in price error of (A.8) at 3m (%),8.8 to 14.7,8.8 to 14.7,reproduced
+Table D.2 three-month lookback price gaps (%),7.6146 to 19.8040,7.6171 to 19.9120,reproduced
+"Table D.5 Monte Carlo drags, entry by entry",72 entries,"72 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
+"Table D.5 plug-in drags, entry by entry",72 entries,"72 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
+"Table D.2 lookback price gaps, entry by entry",36 entries,"36 reproduced, 0 partially reproduced, 0 not reproduced",reproduced

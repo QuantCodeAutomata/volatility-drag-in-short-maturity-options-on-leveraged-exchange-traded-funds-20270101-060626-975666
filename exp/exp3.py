@@ -24,6 +24,7 @@ def simulate_tables(
     n_batches: int = config.MC_BATCHES,
     dt: float = config.MC_DT,
     workers: int = config.MC_WORKERS,
+    seed_tag: int = SEED_TAG,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Price and drag tables of every parameter set, leverage, maturity and payoff.
 
@@ -36,7 +37,7 @@ def simulate_tables(
         start = time.time()
         moments = montecarlo.simulate_moments(
             params, config.LEVERAGES, dt, config.MATURITIES, n_paths, n_batches,
-            montecarlo.seed_key(SEED_TAG, params), workers=workers)
+            montecarlo.seed_key(seed_tag, params), workers=workers)
         estimates = montecarlo.price_estimates(moments)
         drag = montecarlo.drag_estimates(moments)
         for m, label in enumerate(config.MATURITY_LABELS):
@@ -76,6 +77,16 @@ def fourier_check(prices: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(records)
 
 
+def stream_summary(tag: int, check: pd.DataFrame) -> dict:
+    """Agreement with the Fourier prices of the run drawn with seed tag ``tag``."""
+    distance = check.distance_se_pooled
+    return {
+        "seed_tag": tag, "contracts": len(check),
+        "within_bound": int((distance.abs() <= config.FOURIER_AGREEMENT_SE).sum()),
+        "largest_distance_se": distance.abs().max(), "mean_distance_se": distance.mean(),
+    }
+
+
 def claims_table(prices: pd.DataFrame, drags: pd.DataFrame, check: pd.DataFrame) -> list[dict]:
     """Section 6.1 statements next to the replication."""
     limit = config.FOURIER_AGREEMENT_SE
@@ -113,6 +124,10 @@ def main() -> None:
     save_table(prices, "exp3_mc_prices")
     save_table(drags, "exp3_mc_drags")
     check = save_table(fourier_check(prices), "exp3_fourier_check")
+    streams = [stream_summary(SEED_TAG, check)]
+    for tag in config.MC_STREAM_TAGS:
+        streams.append(stream_summary(tag, fourier_check(simulate_tables(seed_tag=tag)[0])))
+    print(save_table(streams, "exp3_random_streams").to_string(index=False))
     print(save_table(claims_table(prices, drags, check), "exp3_claims").to_string(index=False))
     peak = max(resource.getrusage(who).ru_maxrss
                for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))

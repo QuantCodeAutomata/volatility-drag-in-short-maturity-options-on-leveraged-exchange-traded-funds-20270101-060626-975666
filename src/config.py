@@ -89,6 +89,16 @@ SEED = 20261231
 # Largest |Monte Carlo - Fourier| distance in standard errors reported in the paper (Section 6.1).
 FOURIER_AGREEMENT_SE = 2.13
 
+# Seed tags of further independent runs that measure how the Fourier agreement
+# varies between random streams (not specified in the paper).
+MC_STREAM_TAGS = (11, 12, 13, 14, 15)
+
+# ---------------------------------------------------------------------------
+# Drag ordering (Section 6.3)
+# ---------------------------------------------------------------------------
+# Correlation of the sign-reversal check of eq. (5.6) in H-I (Section 6.3).
+REVERSAL_RHO = -0.10
+
 # ---------------------------------------------------------------------------
 # Coupled-grid step refinement (Table D.6)
 # ---------------------------------------------------------------------------
