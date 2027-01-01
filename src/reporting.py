@@ -78,10 +78,16 @@ def range_claim(
     name: str, values: np.ndarray | pd.Series, paper_low: float, paper_high: float,
     digits: int = 4, unit: str = "",
 ) -> dict:
-    """Claim that ``values`` span the printed range [paper_low, paper_high]."""
+    """Claim that ``values`` span the printed range [paper_low, paper_high].
+
+    A value more than 10% outside the range is not reproduced; otherwise the two
+    end points are graded with :func:`verdict`.
+    """
     low, high = float(np.min(values)), float(np.max(values))
     rounding = 0.5 * 10.0**-digits
     status = worst([verdict(low, paper_low, rounding=rounding),
                     verdict(high, paper_high, rounding=rounding)])
+    if low < paper_low - 0.1 * abs(paper_low) or high > paper_high + 0.1 * abs(paper_high):
+        status = NOT_REPRODUCED
     return claim(name, f"{paper_low:.{digits}f} to {paper_high:.{digits}f}{unit}",
                  f"{low:.{digits}f} to {high:.{digits}f}{unit}", status)

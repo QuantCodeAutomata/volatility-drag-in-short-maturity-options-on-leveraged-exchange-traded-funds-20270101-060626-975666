@@ -7,6 +7,7 @@ import pytest
 from exp import exp1, exp2, exp3, exp4, exp6, exp7, exp8
 from src import config, drag
 from src.models import PARAMETER_SETS
+from src.reporting import range_claim
 
 
 @pytest.fixture(scope="module")
@@ -68,6 +69,17 @@ def test_shared_stream_price_gaps_are_ordered_and_reproducible() -> None:
     assert 0.0 < table.smallest_gap_pct.iloc[0] <= table.largest_gap_pct.iloc[0] < 10.0
     again = exp6.shared_stream_gaps(names=("SS-I", "H-I"), tags=(11,), n_paths=2000)
     pd.testing.assert_frame_equal(table, again)
+
+
+@pytest.mark.parametrize("values, expected", [
+    ([1.0, 2.0], "reproduced"),
+    ([1.2, 1.8], "partially reproduced"),
+    ([1.0, 2.1], "reproduced"),
+    ([1.0, 2.3], "not reproduced"),
+    ([0.8, 2.0], "not reproduced"),
+])
+def test_range_claim_rejects_values_well_outside_the_printed_range(values, expected):
+    assert range_claim("claim", values, 1.0, 2.0)["verdict"] == expected
 
 
 def test_stream_gap_spread_covers_only_differing_down_and_out_entries() -> None:

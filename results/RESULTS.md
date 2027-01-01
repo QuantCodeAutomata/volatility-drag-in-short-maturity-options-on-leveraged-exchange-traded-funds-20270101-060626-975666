@@ -11,7 +11,7 @@ step 1/2016 (Section 6.1) and 4x10^6 paths per grid pair (Table D.6).
 Verdicts: *reproduced* means inside the reported range or the 95% interval of
 the standard errors, within the rounding of the printed number, or within 10%
 with the same sign; *not reproduced* means the opposite sign, more than 50%
-apart, outside a stated range or bound by more than that, or a failed exact
+apart, more than 10% outside a stated range or bound, or a failed exact
 count or qualitative statement; anything else is *partially reproduced*.
 
 ## Symbolic and numerical verification of the short-maturity implied-volatility expansion coefficients via the triangular recurrence
@@ -138,9 +138,9 @@ Plug-in drag (6.1), two-term expansion (5.5) and Monte Carlo drag. Files:
 | H-I with rho = -0.10: order-tau term / Fourier (pp) | -0.2301 / -0.2279 | -0.2301 / -0.2279 | reproduced |
 | Table D.2 European price gaps at 0.5m (%) | 0.2582 to 0.3177 | 0.0956 to 0.3742 | not reproduced |
 | Table D.2 European price gaps at 1m (%) | 0.2329 to 0.4316 | 0.0111 to 0.4319 | not reproduced |
-| Table D.2 European price gaps at 3m (%) | 0.2357 to 2.4090 | 0.2952 to 2.6755 | partially reproduced |
+| Table D.2 European price gaps at 3m (%) | 0.2357 to 2.4090 | 0.2952 to 2.6755 | not reproduced |
 | Table D.2 down-and-out price gaps at 3m (%) | 2.7225 to 10.1835 | 3.0042 to 10.7794 | partially reproduced |
-| Down-and-out gap growth from 0.5m to 3m | 1.75 to 5.13 | 1.41 to 5.69 | partially reproduced |
+| Down-and-out gap growth from 0.5m to 3m | 1.75 to 5.13 | 1.41 to 5.69 | not reproduced |
 | Change of 3m down-and-out plug-in prices with exact inputs (%) | at most 2.5 | 2.38 | reproduced |
 | Table D.2 European gaps, entry by entry | 36 entries | 36 reproduced | reproduced |
 | Table D.2 down-and-out gaps, entry by entry | 36 entries | 33 reproduced, 3 partially reproduced | partially reproduced |
