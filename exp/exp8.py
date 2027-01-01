@@ -152,6 +152,22 @@ def plot_differences(table: pd.DataFrame) -> None:
     plt.close(figure)
 
 
+def standardized_differences(table: pd.DataFrame) -> pd.DataFrame:
+    """Distance of each entry from Table D.6 in combined standard errors,
+    summarized by payoff and fine grid. Independent streams of the same
+    estimator give a mean near 0, a spread near 1 and 5% beyond 1.96."""
+    z = ((table.difference_pp - table.paper_difference_pp)
+         / np.hypot(table.se_pp, table.paper_se_pp))
+    groups = [(payoff, str(fine), values) for (payoff, fine), values
+              in z.groupby([table.payoff, table.fine_steps_per_year])]
+    groups.append(("all", "all", z))
+    return pd.DataFrame([
+        {"payoff": payoff, "fine_steps_per_year": fine, "entries": len(values),
+         "mean": values.mean(), "standard_deviation": values.std(),
+         "beyond_1.96": int((values.abs() > 1.96).sum()), "largest_absolute": values.abs().max()}
+        for payoff, fine, values in groups])
+
+
 def main() -> None:
     """Run the coupled grids; ``--paths`` changes the number of paths per grid pair."""
     parser = argparse.ArgumentParser(description=main.__doc__)
@@ -163,6 +179,7 @@ def main() -> None:
     start = time.time()
     table = save_table(refinement_table(n_paths=n_paths), "exp8_table_d6")
     print(save_table(claims_table(table, plugin_errors), "exp8_claims").to_string(index=False))
+    print(save_table(standardized_differences(table), "exp8_standardized").to_string(index=False))
     missed = entries_to_recheck(table)
     if len(missed):
         streams = save_table(stream_table(missed, n_paths=n_paths), "exp8_random_streams")

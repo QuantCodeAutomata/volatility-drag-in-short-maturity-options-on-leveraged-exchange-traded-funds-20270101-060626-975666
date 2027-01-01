@@ -182,8 +182,8 @@ Monte Carlo drag. Files: `exp7_claims.csv`, `exp7_drag_lookback.csv`,
 ## Coupled-grid Monte Carlo sensitivity of percentage drag estimates to time-step refinement (Table D.6)
 
 Coarse-minus-fine drag differences for the Set I parameters at alpha = 3. Files:
-`exp8_claims.csv`, `exp8_table_d6.csv`, `exp8_random_streams.csv`,
-`exp8_refinement.png`.
+`exp8_claims.csv`, `exp8_table_d6.csv`, `exp8_standardized.csv`,
+`exp8_random_streams.csv`, `exp8_refinement.png`.
 
 | Check | Paper | Replication | Verdict |
 |---|---|---|---|
@@ -254,15 +254,18 @@ Differences from the reported results:
   spread by only 0.042 to 0.101 pp across sets and processes (0.060 pp in the
   paper), while their level moves with the stream, from 0.063-0.113% to
   0.227-0.281% over five streams (`exp6_shared_stream.csv`).
-- Table D.6: with four further streams the 3/2-I down-and-out entry ranges from
-  -0.0012 to 0.0028 pp and the lookback entry of 1/2016 vs 1/4032 from 0.0004 to
-  0.0010 pp; the 3/2-I lookback difference of 1/1008 vs 1/2016 ranges from
-  0.0007 to 0.0022 pp around the bound 0.0014; the H-I down-and-out difference
-  of 1/2016 vs 1/4032 at 1m ranges from -0.0013 to 0.0053 pp around the bound
-  0.0021 (`exp8_random_streams.csv`). The bounds are of the size of the sampling
-  error. All streams are within 1.9 combined standard errors of the two printed
-  values; for the lookback entry at 1/2016 vs 1/4032 they all stay below the
-  printed 0.0012, and the cause of that remainder was not identified.
+- Table D.6: sampling noise of the paired differences. Measured in combined
+  standard errors of this and the printed estimate, the 36 differences from the
+  table have mean 0.08, standard deviation 1.07 and two values beyond 1.96 (1.8
+  expected for independent streams), so there is no systematic difference
+  (`exp8_standardized.csv`). The two entries marked not reproduced are these two,
+  at 2.4 and 2.3 standard errors. Across four further streams the 3/2-I
+  down-and-out entry ranges from -0.0012 to 0.0028 pp and the 3/2-I lookback
+  entry of 1/2016 vs 1/4032 from 0.0004 to 0.0010 pp. The stated bounds are of
+  the size of the sampling error: the 3/2-I lookback difference of 1/1008 vs
+  1/2016 ranges from 0.0007 to 0.0022 pp around the bound 0.0014, and the H-I
+  down-and-out difference of 1/2016 vs 1/4032 at 1m from -0.0013 to 0.0053 pp
+  around the bound 0.0021 (`exp8_random_streams.csv`).
 
 ## Not reproduced
 

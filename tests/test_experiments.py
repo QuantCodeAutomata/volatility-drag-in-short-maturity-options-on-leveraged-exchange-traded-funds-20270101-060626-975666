@@ -85,6 +85,16 @@ def test_lookback_comparison_and_ordering_terms() -> None:
     assert (ordering.plugin_difference > 0).all()
 
 
+def test_standardized_differences_of_matching_and_shifted_tables() -> None:
+    table = pd.DataFrame({"payoff": ["DO", "DO", "LB", "LB"], "fine_steps_per_year": [2016] * 4,
+                          "difference_pp": [0.001, 0.001, 0.005, 0.005], "se_pp": [0.0003] * 4,
+                          "paper_difference_pp": [0.001] * 4, "paper_se_pp": [0.0004] * 4})
+    summary = exp8.standardized_differences(table).set_index("payoff")
+    assert summary.loc["DO", "largest_absolute"] == 0.0
+    assert summary.loc["LB", "mean"] == pytest.approx(8.0)
+    assert summary.loc["all", "beyond_1.96"] == 2
+
+
 def test_step_refinement_differences_are_small() -> None:
     table = exp8.refinement_table(names=("H-I",), fine_steps=(1.0 / 2016,), n_paths=20_000,
                                   n_batches=4, workers=1)

@@ -90,11 +90,9 @@ SEED = 20261231
 FOURIER_AGREEMENT_SE = 2.13
 
 # Seed tags of further independent runs that measure how the Monte Carlo statements
-# of Section 6 vary between random streams (not specified in the paper).
+# of Section 6 vary between random streams (not specified in the paper). They
+# also drive the half-month check of Table D.2 with one stream for all sets.
 MC_STREAM_TAGS = (11, 12, 13, 14, 15)
-
-# The same tags drive the check of Table D.2 at half a month with one stream
-# shared by all parameter sets (the paper does not say how sets are seeded).
 
 # ---------------------------------------------------------------------------
 # Drag ordering (Section 6.3)
