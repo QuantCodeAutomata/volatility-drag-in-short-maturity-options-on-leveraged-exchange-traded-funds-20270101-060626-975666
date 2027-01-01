@@ -1,0 +1,4 @@
+claim,paper,replication,verdict
+"Recurrence equals the closed forms of Props. 3.10, 3.12 and Appendix C",identity,96 of 96 differences simplify to zero,reproduced
+Recurrence equals eqs. (3.16)-(3.18) and (3.24)-(3.26),identity,28 of 28 differences simplify to zero,reproduced
+Numerical agreement at the Table 1 sets,machine precision,largest relative gap 1.3e-14 over 40 points,reproduced

@@ -1,0 +1,125 @@
+group,item,difference_is_zero
+closed forms: stein_stein,"L sigma(0, 0)",True
+closed forms: stein_stein,"L sigma(1, 0)",True
+closed forms: stein_stein,"L sigma(2, 0)",True
+closed forms: stein_stein,"L sigma(3, 0)",True
+closed forms: stein_stein,"L sigma(4, 0)",True
+closed forms: stein_stein,"L sigma(5, 0)",True
+closed forms: stein_stein,"L sigma(0, 1)",True
+closed forms: stein_stein,"L sigma(1, 1)",True
+closed forms: stein_stein,"L sigma(2, 1)",True
+closed forms: stein_stein,"L sigma(3, 1)",True
+closed forms: stein_stein,"L sigma(0, 2)",True
+closed forms: stein_stein,"L sigma(1, 2)",True
+closed forms: stein_stein,"ND sigma(0, 0)",True
+closed forms: stein_stein,"ND sigma(1, 0)",True
+closed forms: stein_stein,"ND sigma(2, 0)",True
+closed forms: stein_stein,"ND sigma(3, 0)",True
+closed forms: stein_stein,"ND sigma(4, 0)",True
+closed forms: stein_stein,"ND sigma(5, 0)",True
+closed forms: stein_stein,"ND sigma(0, 1)",True
+closed forms: stein_stein,"ND sigma(1, 1)",True
+closed forms: stein_stein,"ND sigma(2, 1)",True
+closed forms: stein_stein,"ND sigma(3, 1)",True
+closed forms: stein_stein,"ND sigma(0, 2)",True
+closed forms: stein_stein,"ND sigma(1, 2)",True
+closed forms: stein_stein,"Delta(0, 1)",True
+closed forms: stein_stein,"Delta(1, 1)",True
+closed forms: stein_stein,"Delta(2, 1)",True
+closed forms: stein_stein,"Delta(3, 1)",True
+closed forms: stein_stein,"Delta(0, 2)",True
+closed forms: stein_stein,"Delta(1, 2)",True
+closed forms: stein_stein,nu,True
+closed forms: stein_stein,nu2,True
+closed forms: heston,"L sigma(0, 0)",True
+closed forms: heston,"L sigma(1, 0)",True
+closed forms: heston,"L sigma(2, 0)",True
+closed forms: heston,"L sigma(3, 0)",True
+closed forms: heston,"L sigma(4, 0)",True
+closed forms: heston,"L sigma(5, 0)",True
+closed forms: heston,"L sigma(0, 1)",True
+closed forms: heston,"L sigma(1, 1)",True
+closed forms: heston,"L sigma(2, 1)",True
+closed forms: heston,"L sigma(3, 1)",True
+closed forms: heston,"L sigma(0, 2)",True
+closed forms: heston,"L sigma(1, 2)",True
+closed forms: heston,"ND sigma(0, 0)",True
+closed forms: heston,"ND sigma(1, 0)",True
+closed forms: heston,"ND sigma(2, 0)",True
+closed forms: heston,"ND sigma(3, 0)",True
+closed forms: heston,"ND sigma(4, 0)",True
+closed forms: heston,"ND sigma(5, 0)",True
+closed forms: heston,"ND sigma(0, 1)",True
+closed forms: heston,"ND sigma(1, 1)",True
+closed forms: heston,"ND sigma(2, 1)",True
+closed forms: heston,"ND sigma(3, 1)",True
+closed forms: heston,"ND sigma(0, 2)",True
+closed forms: heston,"ND sigma(1, 2)",True
+closed forms: heston,"Delta(0, 1)",True
+closed forms: heston,"Delta(1, 1)",True
+closed forms: heston,"Delta(2, 1)",True
+closed forms: heston,"Delta(3, 1)",True
+closed forms: heston,"Delta(0, 2)",True
+closed forms: heston,"Delta(1, 2)",True
+closed forms: heston,nu,True
+closed forms: heston,nu2,True
+closed forms: three_halves,"L sigma(0, 0)",True
+closed forms: three_halves,"L sigma(1, 0)",True
+closed forms: three_halves,"L sigma(2, 0)",True
+closed forms: three_halves,"L sigma(3, 0)",True
+closed forms: three_halves,"L sigma(4, 0)",True
+closed forms: three_halves,"L sigma(5, 0)",True
+closed forms: three_halves,"L sigma(0, 1)",True
+closed forms: three_halves,"L sigma(1, 1)",True
+closed forms: three_halves,"L sigma(2, 1)",True
+closed forms: three_halves,"L sigma(3, 1)",True
+closed forms: three_halves,"L sigma(0, 2)",True
+closed forms: three_halves,"L sigma(1, 2)",True
+closed forms: three_halves,"ND sigma(0, 0)",True
+closed forms: three_halves,"ND sigma(1, 0)",True
+closed forms: three_halves,"ND sigma(2, 0)",True
+closed forms: three_halves,"ND sigma(3, 0)",True
+closed forms: three_halves,"ND sigma(4, 0)",True
+closed forms: three_halves,"ND sigma(5, 0)",True
+closed forms: three_halves,"ND sigma(0, 1)",True
+closed forms: three_halves,"ND sigma(1, 1)",True
+closed forms: three_halves,"ND sigma(2, 1)",True
+closed forms: three_halves,"ND sigma(3, 1)",True
+closed forms: three_halves,"ND sigma(0, 2)",True
+closed forms: three_halves,"ND sigma(1, 2)",True
+closed forms: three_halves,"Delta(0, 1)",True
+closed forms: three_halves,"Delta(1, 1)",True
+closed forms: three_halves,"Delta(2, 1)",True
+closed forms: three_halves,"Delta(3, 1)",True
+closed forms: three_halves,"Delta(0, 2)",True
+closed forms: three_halves,"Delta(1, 2)",True
+closed forms: three_halves,nu,True
+closed forms: three_halves,nu2,True
+"general formulas, phi sign +1",eq3.16 sigma_0,True
+"general formulas, phi sign +1",eq3.16 sigma_z,True
+"general formulas, phi sign +1",eq3.16 sigma_zz,True
+"general formulas, phi sign +1",eq3.17 sigma_tau L,True
+"general formulas, phi sign +1",eq3.18 sigma_ztau L,True
+"general formulas, phi sign +1",eq3.17 sigma_tau ND,True
+"general formulas, phi sign +1",eq3.18 sigma_ztau ND,True
+"general formulas, phi sign +1",carry independence p_00,True
+"general formulas, phi sign +1",carry independence p_10,True
+"general formulas, phi sign +1",carry independence p_20,True
+"general formulas, phi sign +1",carry independence p_30,True
+"general formulas, phi sign +1",eq3.24 Delta_tau,True
+"general formulas, phi sign +1",eq3.24 Delta_xtau,True
+"general formulas, phi sign +1",eq3.25 Delta_tau,True
+"general formulas, phi sign +1",eq3.26 Delta_xtau,True
+"general formulas, phi sign -1",eq3.16 sigma_0,True
+"general formulas, phi sign -1",eq3.16 sigma_z,True
+"general formulas, phi sign -1",eq3.16 sigma_zz,True
+"general formulas, phi sign -1",eq3.17 sigma_tau L,True
+"general formulas, phi sign -1",eq3.18 sigma_ztau L,True
+"general formulas, phi sign -1",eq3.17 sigma_tau ND,True
+"general formulas, phi sign -1",eq3.18 sigma_ztau ND,True
+"general formulas, phi sign -1",carry independence p_00,True
+"general formulas, phi sign -1",carry independence p_10,True
+"general formulas, phi sign -1",carry independence p_20,True
+"general formulas, phi sign -1",carry independence p_30,True
+"general formulas, phi sign -1",eq3.24 Delta_tau,True
+"general formulas, phi sign -1",eq3.24 Delta_xtau,True

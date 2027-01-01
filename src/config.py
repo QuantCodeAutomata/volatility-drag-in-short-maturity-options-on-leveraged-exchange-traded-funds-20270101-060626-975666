@@ -100,3 +100,16 @@ REFINEMENT_BATCHES = 40
 REFINEMENT_FINE_STEPS = (1.0 / 2016.0, 1.0 / 4032.0)
 # Leverage ratio of the check (Table D.6).
 REFINEMENT_LEVERAGE = 3.0
+
+# ---------------------------------------------------------------------------
+# Third-order multiplier error (Proposition 3.6); grids are not specified in the paper
+# ---------------------------------------------------------------------------
+# Maturities in years at which |G - G^[3]| is measured, up to the three-month horizon.
+ERROR_TAUS = (1.0 / 192.0, 1.0 / 96.0, 1.0 / 48.0, 1.0 / 24.0, 1.0 / 12.0, 1.0 / 4.0)
+# Factor values as multiples of v0.
+ERROR_STATE_MULTIPLES = (0.5, 1.0, 1.5)
+# First maturity and number of points of the grid on which M0 = sup |d^4 G / d tau^4| is taken.
+DERIVATIVE_FIRST_TAU = 1e-6
+DERIVATIVE_POINTS = 11
+# Maturity in years used to check H(0, v) = 1.
+ZERO_MATURITY_PROBE = 1e-8

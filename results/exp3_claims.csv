@@ -1,0 +1,8 @@
+claim,paper,replication,verdict
+European prices within 2.13 standard errors of Fourier (pooled standard error),all 180 contracts,168 of 180; largest 3.07,not reproduced
+European prices within 2.13 standard errors of Fourier (batch-mean standard error),all 180 contracts,158 of 180; largest 4.96,not reproduced
+"Largest relative standard error, EU (%)",at most 0.24,"0.237 (pooled), 0.317 (batch means)",reproduced
+"Largest relative standard error, DO (%)",at most 0.32,"0.314 (pooled), 0.364 (batch means)",reproduced
+"Largest relative standard error, LB (%)",at most 0.14,"0.134 (pooled), 0.201 (batch means)",reproduced
+"SS-I three-month European drag, alpha = 3 (%)",11.9478 (SE 0.012),11.9289 (SE 0.012),reproduced
+"SS-I three-month European drag, alpha = -1 (%)",13.9005 (SE 0.013),13.9172 (SE 0.013),reproduced

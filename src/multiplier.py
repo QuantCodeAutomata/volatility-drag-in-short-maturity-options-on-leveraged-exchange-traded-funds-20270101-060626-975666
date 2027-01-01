@@ -78,6 +78,20 @@ def heston_riccati(
     return f, h
 
 
+def heston_riccati_integrated(
+    k: float, lam: float, level_drift: float, xi: float, taus: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """``f, h`` of the system (B.4) by numerical integration, a check of Proposition B.5."""
+    def rhs(_: float, y: np.ndarray) -> list[float]:
+        return [xi * xi * y[0] ** 2 / 2 - k * y[0] + lam, level_drift * y[0]]
+
+    solution = solve_ivp(rhs, (0.0, float(taus[-1])), [0.0, 0.0], t_eval=taus, method="DOP853",
+                         rtol=config.RICCATI_RTOL, atol=config.RICCATI_ATOL)
+    if not solution.success:
+        raise RuntimeError(f"Riccati integration failed: {solution.message}")
+    return solution.y[0], solution.y[1]
+
+
 def three_halves_log_transform(
     k: complex, lam: complex, omega: float, xi: float, v: float, tau: float
 ) -> mp.mpf | mp.mpc:

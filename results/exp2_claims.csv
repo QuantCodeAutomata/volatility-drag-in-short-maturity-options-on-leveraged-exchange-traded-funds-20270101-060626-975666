@@ -1,0 +1,8 @@
+claim,paper,replication,verdict
+"Table D.7 entries (k_tilde, Delta(alpha), Delta(2 alpha), T*(2 alpha))",30 rows as printed,30 of 30 rows match to the printed digits,reproduced
+"Finite explosion times T*(2 alpha), years",SS-II alpha=-2: 1.24; H-I alpha=-2: 4.31; H-II alpha=-2: 2.03,"SS-II alpha=-2: 1.24, H-I alpha=-2: 4.31, H-II alpha=-2: 2.03",reproduced
+T*(2 alpha) exceeds 1.24 years in every case,yes,smallest T*(2 alpha) = 1.2423,reproduced
+|G - G^[3]| <= M0 tau^4 / 24 (Prop. 3.6),holds,bound holds in 72 of 72 cases,reproduced
+Multiplier error is O(tau^4),order 4,observed order 3.962 to 4.086,reproduced
+Heston closed forms (Prop. B.5) equal the integration of (B.4),identity,largest difference 3.9e-15,reproduced
+Exact multiplier solves the forward equation (3.6),identity,largest finite-difference residual 9.8e-08,reproduced
