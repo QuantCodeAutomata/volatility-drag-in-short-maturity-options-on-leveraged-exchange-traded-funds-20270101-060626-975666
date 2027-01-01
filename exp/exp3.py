@@ -9,7 +9,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from src import config, fourier, montecarlo, paper_values
+from src import config, drag, fourier, montecarlo, paper_values
 from src.approximation import EUROPEAN, PAYOFFS
 from src.models import PARAMETER_SETS
 from src.reporting import claim, save_table, verdict, worst
@@ -39,7 +39,7 @@ def simulate_tables(
             params, config.LEVERAGES, dt, config.MATURITIES, n_paths, n_batches,
             montecarlo.seed_key(seed_tag, params), workers=workers)
         estimates = montecarlo.price_estimates(moments)
-        drag = montecarlo.drag_estimates(moments)
+        ratios = montecarlo.drag_estimates(moments)
         for m, label in enumerate(config.MATURITY_LABELS):
             for a, alpha in enumerate(config.LEVERAGES):
                 for p, payoff in enumerate(PAYOFFS):
@@ -52,7 +52,7 @@ def simulate_tables(
                             "se_pooled": estimates["se_pooled"][m, a, p, j],
                             "relative_se_pct": 100 * estimates["se_batch"][m, a, p, j] / price,
                         })
-                    drags.append({**key, "drag": drag["drag"][m, a, p], "se": drag["se"][m, a, p]})
+                    drags.append({**key, "drag": ratios["drag"][m, a, p], "se": ratios["se"][m, a, p]})
         print(f"{name}: {n_paths} paths in {time.time() - start:.0f} s", flush=True)
     return pd.DataFrame(prices), pd.DataFrame(drags)
 
@@ -124,9 +124,11 @@ def main() -> None:
     save_table(prices, "exp3_mc_prices")
     save_table(drags, "exp3_mc_drags")
     check = save_table(fourier_check(prices), "exp3_fourier_check")
-    streams = [stream_summary(SEED_TAG, check)]
+    streams = [{**stream_summary(SEED_TAG, check), **drag.stream_statistics(prices, drags)}]
     for tag in config.MC_STREAM_TAGS:
-        streams.append(stream_summary(tag, fourier_check(simulate_tables(seed_tag=tag)[0])))
+        other_prices, other_drags = simulate_tables(seed_tag=tag)
+        streams.append({**stream_summary(tag, fourier_check(other_prices)),
+                        **drag.stream_statistics(other_prices, other_drags)})
     print(save_table(streams, "exp3_random_streams").to_string(index=False))
     print(save_table(claims_table(prices, drags, check), "exp3_claims").to_string(index=False))
     peak = max(resource.getrusage(who).ru_maxrss

@@ -8,8 +8,9 @@ import numpy as np
 import pandas as pd
 
 from src import config, fourier, paper_values
-from src.approximation import (PAYOFFS, approximate_price, constant_volatility_price,
-                               percentage_drag)
+from src.approximation import (DOWN_AND_OUT, EUROPEAN, LOOKBACK, PAYOFFS, approximate_price,
+                               constant_volatility_price, european_drag_expansion,
+                               lookback_drag_expansion, percentage_drag)
 from src.blackscholes import implied_volatility
 from src.models import PARAMETER_SETS, ModelParams
 from src.reporting import verdict
@@ -126,6 +127,34 @@ def gap_growth(gaps: pd.DataFrame, payoff: str) -> pd.Series:
     wide = gaps[gaps.payoff == payoff].pivot(
         index=["set", "process"], columns="maturity", values="max_gap_pct")
     return wide["3m"] / wide["0.5m"]
+
+
+def stream_statistics(mc_prices: pd.DataFrame, mc_drags: pd.DataFrame) -> dict[str, float]:
+    """Quantities of Sections 6.2 and 6.3 that depend on the Monte Carlo draw."""
+    european = drag_comparison(mc_drags, EUROPEAN, european_drag_expansion)
+    barrier = closer_counts(drag_comparison(mc_drags, DOWN_AND_OUT, european_drag_expansion))
+    lookback = closer_counts(drag_comparison(mc_drags, LOOKBACK, lookback_drag_expansion))
+    others = european[european["set"] != "3/2-II"]
+    three_month = others[others.maturity == "3m"].groupby("set").app_error.max()
+    record = {
+        "eu_error_half_month_max_pp": others[others.maturity == "0.5m"].app_error.max(),
+        "eu_error_three_month_min_pp": three_month.min(),
+        "eu_error_three_month_max_pp": three_month.max(),
+        "do_two_term_closer": barrier["two_term_closer"],
+        "do_two_term_closer_positive": barrier["two_term_closer_positive_leverage"],
+        "do_two_term_closer_inverse": barrier["two_term_closer_inverse"],
+        "lb_two_term_closer": lookback["two_term_closer"],
+    }
+    gaps = price_gap_table(mc_prices, PAYOFFS)
+    ranges = {f"eu_gap_{label}": gaps[(gaps.payoff == EUROPEAN) & (gaps.maturity == label)].max_gap_pct
+              for label in config.MATURITY_LABELS}
+    ranges["do_gap_3m"] = gaps[(gaps.payoff == DOWN_AND_OUT) & (gaps.maturity == "3m")].max_gap_pct
+    ranges["do_gap_growth"] = gap_growth(gaps, DOWN_AND_OUT)
+    for name, values in ranges.items():
+        record[f"{name}_min"], record[f"{name}_max"] = values.min(), values.max()
+    record["do_gap_entries_not_reproduced"] = int(
+        (gaps[gaps.payoff == DOWN_AND_OUT].verdict != "reproduced").sum())
+    return record
 
 
 def exact_input_price(

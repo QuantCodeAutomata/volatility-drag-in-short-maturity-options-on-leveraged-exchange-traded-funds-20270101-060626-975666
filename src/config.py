@@ -89,8 +89,8 @@ SEED = 20261231
 # Largest |Monte Carlo - Fourier| distance in standard errors reported in the paper (Section 6.1).
 FOURIER_AGREEMENT_SE = 2.13
 
-# Seed tags of further independent runs that measure how the Fourier agreement
-# varies between random streams (not specified in the paper).
+# Seed tags of further independent runs that measure how the Monte Carlo statements
+# of Section 6 vary between random streams (not specified in the paper).
 MC_STREAM_TAGS = (11, 12, 13, 14, 15)
 
 # ---------------------------------------------------------------------------

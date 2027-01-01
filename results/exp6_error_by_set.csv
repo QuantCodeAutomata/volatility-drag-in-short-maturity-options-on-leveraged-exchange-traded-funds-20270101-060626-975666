@@ -1,4 +1,4 @@
-payoff,monte_carlo,set,maturity,max_app_error_pp
+payoff,reference,set,maturity,max_app_error_pp
 EU,this run,SS-I,0.5m,0.006162818103
 EU,this run,SS-I,1m,0.008398452759
 EU,this run,SS-I,3m,0.1279918907
@@ -35,6 +35,24 @@ EU,printed,3/2-I,3m,0.4762
 EU,printed,3/2-II,0.5m,0.024
 EU,printed,3/2-II,1m,0.1941
 EU,printed,3/2-II,3m,3.4075
+EU,exact Fourier,SS-I,0.5m,0.000908569039
+EU,exact Fourier,SS-I,1m,0.006219075205
+EU,exact Fourier,SS-I,3m,0.1041113342
+EU,exact Fourier,SS-II,0.5m,0.003666299391
+EU,exact Fourier,SS-II,1m,0.02731413912
+EU,exact Fourier,SS-II,3m,0.5919337316
+EU,exact Fourier,H-I,0.5m,0.001396517327
+EU,exact Fourier,H-I,1m,0.01097922289
+EU,exact Fourier,H-I,3m,0.2735650099
+EU,exact Fourier,H-II,0.5m,0.003011362387
+EU,exact Fourier,H-II,1m,0.02454306807
+EU,exact Fourier,H-II,3m,0.6695558844
+EU,exact Fourier,3/2-I,0.5m,0.001172251559
+EU,exact Fourier,3/2-I,1m,0.01133745309
+EU,exact Fourier,3/2-I,3m,0.4641886254
+EU,exact Fourier,3/2-II,0.5m,0.009581469463
+EU,exact Fourier,3/2-II,1m,0.1459689709
+EU,exact Fourier,3/2-II,3m,3.370363017
 DO,this run,SS-I,0.5m,0.1132257344
 DO,this run,SS-I,1m,0.4767561957
 DO,this run,SS-I,3m,2.153839871

@@ -94,17 +94,30 @@ def error_summary(comparisons: dict[str, pd.DataFrame]) -> pd.DataFrame:
     return pd.DataFrame(records)
 
 
+def with_exact_drags(comparison: pd.DataFrame) -> pd.DataFrame:
+    """The European comparison with the plug-in error measured against the exact
+    Fourier drags, which carry no sampling noise."""
+    taus = dict(zip(config.MATURITY_LABELS, config.MATURITIES))
+    errors = [abs(row.app_drag_unrounded
+                  - fourier_drag(PARAMETER_SETS[row.set], row.alpha, taus[row.maturity]))
+              for row in comparison.itertuples()]
+    return comparison.assign(app_error=errors)
+
+
 def error_by_set(comparisons: dict[str, pd.DataFrame]) -> pd.DataFrame:
     """Largest plug-in drag error of every set and maturity, against this run's
-    Monte Carlo drags and against the paper's printed values."""
+    Monte Carlo drags, the paper's printed values and, for the European payoff,
+    the exact Fourier drags."""
     frames = []
     for payoff, comparison in comparisons.items():
-        for source, frame in (("this run", comparison),
-                              ("printed", drag.with_printed_values(comparison))):
+        sources = [("this run", comparison), ("printed", drag.with_printed_values(comparison))]
+        if payoff == EUROPEAN:
+            sources.append(("exact Fourier", with_exact_drags(comparison)))
+        for source, frame in sources:
             maxima = frame.groupby(["set", "maturity"], sort=False).app_error.max()
             frames.append(maxima.rename("max_app_error_pp").reset_index()
-                          .assign(payoff=payoff, monte_carlo=source))
-    columns = ["payoff", "monte_carlo", "set", "maturity", "max_app_error_pp"]
+                          .assign(payoff=payoff, reference=source))
+    columns = ["payoff", "reference", "set", "maturity", "max_app_error_pp"]
     return pd.concat(frames, ignore_index=True)[columns]
 
 
