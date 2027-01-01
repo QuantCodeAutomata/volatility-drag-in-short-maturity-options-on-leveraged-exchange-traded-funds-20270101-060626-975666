@@ -123,3 +123,24 @@ DERIVATIVE_FIRST_TAU = 1e-6
 DERIVATIVE_POINTS = 11
 # Maturity in years used to check H(0, v) = 1.
 ZERO_MATURITY_PROBE = 1e-8
+
+# ---------------------------------------------------------------------------
+# Leverage scaling of the zero-maturity smile (Section 4; the paper reports no
+# numerical experiment for it, so the grids below are not specified in the paper)
+# ---------------------------------------------------------------------------
+# Maturities in years of the finite-maturity check of eq. (4.3).
+SCALING_MATURITIES = (1.0 / 1008.0, 1.0 / 252.0, 1.0 / 48.0, 1.0 / 24.0, 1.0 / 12.0)
+# Log-moneyness x in units of phi(v0) sqrt(tau), the parabolic region of Corollary 4.2.
+SCALING_MONEYNESS_UNITS = (-1.0, -0.5, 0.0, 0.5, 1.0)
+# Log-moneyness points of the eikonal solution of eq. (3.19), dimensionless.
+EIKONAL_MONEYNESS = (-0.05, -0.02, -0.01, 0.01, 0.02, 0.05)
+# Factor levels of the eikonal solution as multiples of v0.
+EIKONAL_FACTOR_MULTIPLES = (0.8, 1.0, 1.25)
+# Relative and absolute tolerances of the characteristic integrator.
+EIKONAL_RTOL = 1e-13
+EIKONAL_ATOL = 1e-15
+# Relative tolerance of the shooting root finder and largest accepted relative miss.
+EIKONAL_ROOT_TOL = 1e-13
+EIKONAL_MAX_MISS = 1e-9
+# Relative step of the central differences in the residual of eq. (3.19).
+EIKONAL_DIFFERENCE_STEP = 1e-3

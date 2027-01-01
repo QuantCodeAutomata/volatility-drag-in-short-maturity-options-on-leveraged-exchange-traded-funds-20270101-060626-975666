@@ -1,0 +1,10 @@
+claim,paper,replication,verdict
+"Symbolic identity (4.2), n = 0..5, three models, both signs of alpha",exact,36 of 36 residuals simplify to zero,reproduced
+Largest relative defect of (4.2) over the Table 1 sets,0,2.2e-16,reproduced
+"Largest |q_alpha(x) - |alpha| q_1(x/alpha)| from eq. (A.5), Theorem 4.1",0,2.7e-15,reproduced
+"Largest |R/tau / predicted - 1| at the shortest maturity, eq. (4.3)",tends to 0,0.0354,reproduced
+Regression slope of R/tau on the predicted constant at the shortest maturity,1,0.9989,reproduced
+Order of R - predicted tau in eq. (4.3),1.5 or higher,1.52 to 1.84,reproduced
+Residual negative for alpha > 1 at the shortest maturity,all,100%,reproduced
+Residual positive for alpha < 0 at the shortest maturity,all,100%,reproduced
+Order of the log-moneyness-shift residual,1.5 or higher,1.48 to 1.74,reproduced
