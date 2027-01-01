@@ -110,6 +110,9 @@ REFINEMENT_BATCHES = 40
 REFINEMENT_FINE_STEPS = (1.0 / 2016.0, 1.0 / 4032.0)
 # Leverage ratio of the check (Table D.6).
 REFINEMENT_LEVERAGE = 3.0
+# Seed tags of further independent runs of the entries that miss Table D.6 or a
+# stated bound, to measure their variation between streams (not specified in the paper).
+REFINEMENT_STREAM_TAGS = (21, 22, 23, 24)
 
 # ---------------------------------------------------------------------------
 # Third-order multiplier error (Proposition 3.6); grids are not specified in the paper

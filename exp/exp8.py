@@ -70,6 +70,44 @@ def refinement_table(
     return pd.DataFrame(records)
 
 
+def entries_to_recheck(table: pd.DataFrame) -> pd.DataFrame:
+    """Entries that miss Table D.6 or exceed a difference stated in Section 6.3."""
+    bounds = np.array([_STATED_BOUNDS[key] for key
+                       in zip(table.payoff, table.fine_steps_per_year)])
+    missed = ((table.verdict == "not reproduced")
+              | (table.difference_pp.abs() > bounds + _ROUNDING))
+    return table[missed]
+
+
+def stream_table(
+    entries: pd.DataFrame,
+    tags: tuple[int, ...] = config.REFINEMENT_STREAM_TAGS,
+    n_paths: int = config.REFINEMENT_PATHS,
+    n_batches: int = config.REFINEMENT_BATCHES,
+    workers: int = config.MC_WORKERS,
+) -> pd.DataFrame:
+    """Differences of the given entries under other random streams."""
+    records = []
+    for entry in entries.itertuples():
+        params = PARAMETER_SETS[entry.set]
+        dt = 1.0 / entry.fine_steps_per_year
+        grid = config.REFINEMENT_FINE_STEPS.index(dt)
+        m = config.MATURITY_LABELS.index(entry.maturity)
+        for tag in tags:
+            moments = montecarlo.simulate_moments(
+                params, (config.REFINEMENT_LEVERAGE,), dt, (config.MATURITIES[m],), n_paths,
+                n_batches, montecarlo.seed_key(tag, params, grid), coupled=True, workers=workers)
+            result = montecarlo.coupled_drag_differences(moments)
+            p = PAYOFFS.index(entry.payoff)
+            records.append({
+                "set": entry.set, "payoff": entry.payoff,
+                "fine_steps_per_year": entry.fine_steps_per_year, "maturity": entry.maturity,
+                "seed_tag": tag, "difference_pp": result["difference"][0, 0, p],
+                "se_pp": result["se"][0, 0, p], "paper_difference_pp": entry.paper_difference_pp,
+            })
+    return pd.DataFrame(records)
+
+
 def claims_table(table: pd.DataFrame, plugin_errors: dict[str, float]) -> list[dict]:
     """Section 6.3 statements next to the replication; ``plugin_errors`` holds the
     largest three-month plug-in drag error of each payoff."""
@@ -125,6 +163,10 @@ def main() -> None:
     start = time.time()
     table = save_table(refinement_table(n_paths=n_paths), "exp8_table_d6")
     print(save_table(claims_table(table, plugin_errors), "exp8_claims").to_string(index=False))
+    missed = entries_to_recheck(table)
+    if len(missed):
+        streams = save_table(stream_table(missed, n_paths=n_paths), "exp8_random_streams")
+        print(streams.to_string(index=False))
     plot_differences(table)
     peak = max(resource.getrusage(who).ru_maxrss
                for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))

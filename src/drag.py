@@ -7,8 +7,10 @@ from typing import Callable
 import numpy as np
 import pandas as pd
 
-from src import config, paper_values
-from src.approximation import PAYOFFS, approximate_price, percentage_drag
+from src import config, fourier, paper_values
+from src.approximation import (PAYOFFS, approximate_price, constant_volatility_price,
+                               percentage_drag)
+from src.blackscholes import implied_volatility
 from src.models import PARAMETER_SETS, ModelParams
 from src.reporting import verdict
 
@@ -116,4 +118,40 @@ def price_gap_table(mc_prices: pd.DataFrame, payoffs: tuple[str, ...]) -> pd.Dat
                         "verdict": verdict(gaps[worst_alpha], paper, relative_se, relative_se,
                                            _ROUNDING_4),
                     })
+    return pd.DataFrame(records)
+
+
+def gap_growth(gaps: pd.DataFrame, payoff: str) -> pd.Series:
+    """Ratio of the three-month to the half-month price gap for every set and process."""
+    wide = gaps[gaps.payoff == payoff].pivot(
+        index=["set", "process"], columns="maturity", values="max_gap_pct")
+    return wide["3m"] / wide["0.5m"]
+
+
+def exact_input_price(
+    params: ModelParams, alpha: float, process: str, payoff: str, tau: float
+) -> float:
+    """B^P of eq. (6.1) with the exact Fourier forward and at-the-money implied
+    volatility in place of their short-maturity approximations (Section 6.2)."""
+    log_growth = fourier.log_forward(params, alpha, process, np.array([tau]))[0]
+    forward = config.SPOT * np.exp(log_growth)
+    price = fourier.european_prices(params, alpha, process, tau, np.array([config.STRIKE]))[0]
+    vol = implied_volatility(price, forward, config.STRIKE, params.rate, tau)
+    return constant_volatility_price(payoff, params.rate, log_growth / tau, vol, tau)
+
+
+def exact_input_changes(payoff: str, tau: float) -> pd.DataFrame:
+    """Largest relative change of the plug-in price over leverage ratios, in
+    percent, when exact inputs replace the approximate ones."""
+    records = []
+    for name, params in PARAMETER_SETS.items():
+        for process in fourier.PROCESSES:
+            changes = {}
+            for alpha in config.LEVERAGES:
+                plugin = approximate_price(params, alpha, process, payoff, tau)
+                exact = exact_input_price(params, alpha, process, payoff, tau)
+                changes[alpha] = 100.0 * abs(exact - plugin) / plugin
+            worst_alpha = max(changes, key=changes.get)
+            records.append({"set": name, "process": process, "payoff": payoff,
+                            "max_change_pct": changes[worst_alpha], "alpha_of_max": worst_alpha})
     return pd.DataFrame(records)

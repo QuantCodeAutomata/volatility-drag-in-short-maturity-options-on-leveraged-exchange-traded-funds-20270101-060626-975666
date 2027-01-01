@@ -23,7 +23,7 @@ from src.reporting import (RESULTS_DIR, claim, load_table, range_claim, save_tab
 
 PAYOFF_NAMES = {EUROPEAN: "European", DOWN_AND_OUT: "down-and-out"}
 # Half-units of the last printed digits.
-_ROUNDING = {2: 5e-3, 3: 5e-4, 4: 5e-5}
+_ROUNDING = {1: 5e-2, 2: 5e-3, 3: 5e-4, 4: 5e-5}
 
 
 def fourier_drag(params: ModelParams, alpha: float, tau: float) -> float:
@@ -198,6 +198,27 @@ def _ordering_claims(
     return claims
 
 
+def _price_gap_claims(gaps: pd.DataFrame, changes: pd.DataFrame) -> list[dict]:
+    """Section 6.2 statements on the price gaps of Table D.2."""
+    european = gaps[gaps.payoff == EUROPEAN]
+    claims = [
+        range_claim(f"Table D.2 European price gaps at {label} (%)",
+                    european[european.maturity == label].max_gap_pct, *bounds)
+        for label, bounds in zip(config.MATURITY_LABELS, (
+            (0.2582, 0.3177), (0.2329, 0.4316), (0.2357, 2.4090)))
+    ]
+    barrier = gaps[(gaps.payoff == DOWN_AND_OUT) & (gaps.maturity == "3m")].max_gap_pct
+    claims.append(range_claim("Table D.2 three-month down-and-out price gaps (%)",
+                              barrier, 2.7225, 10.1835))
+    claims.append(range_claim("Down-and-out gap growth from half a month to three months",
+                              drag.gap_growth(gaps, DOWN_AND_OUT), 1.75, 5.13, digits=2))
+    largest = changes.max_change_pct.max()
+    claims.append(claim(
+        "Largest change of three-month down-and-out plug-in prices with exact inputs (%)",
+        "at most 2.5", f"{largest:.2f}", bool(largest <= 2.5 + _ROUNDING[1])))
+    return claims
+
+
 def table_claims(comparisons: dict[str, pd.DataFrame], gaps: pd.DataFrame) -> list[dict]:
     """Entry-by-entry verdicts of Tables D.2 (European, down-and-out), D.3 and D.4."""
     claims = []
@@ -248,8 +269,11 @@ def main() -> None:
     summary = save_table(error_summary(comparisons), "exp6_error_summary")
     save_table(error_by_set(comparisons), "exp6_error_by_set")
     print(save_table(knockout_gap(comparisons), "exp6_knockout_gap").to_string(index=False))
+    changes = save_table(drag.exact_input_changes(DOWN_AND_OUT, config.MATURITIES[-1]),
+                         "exp6_exact_input_changes")
     claims = (_error_claims(comparisons, summary)
               + _ordering_claims(comparisons, ordering, reversal)
+              + _price_gap_claims(gaps, changes)
               + table_claims(comparisons, gaps))
     print(save_table(claims, "exp6_claims").to_string(index=False))
     plot_drags(comparisons)

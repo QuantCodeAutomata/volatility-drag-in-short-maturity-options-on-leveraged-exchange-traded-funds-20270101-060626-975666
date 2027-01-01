@@ -29,6 +29,12 @@ Order-tau term of (5.6) at one month (pp),0.54 to 1.47,0.54 to 1.47,reproduced
 Exact Fourier D(-1) - D(3) at one month (pp),0.61 to 1.51,0.61 to 1.51,reproduced
 "H-I, rho = -0.10, order-tau term at one month (pp)",-0.2301,-0.2301,reproduced
 "H-I, rho = -0.10, exact Fourier difference at one month (pp)",-0.2279,-0.2279,reproduced
+Table D.2 European price gaps at 0.5m (%),0.2582 to 0.3177,0.0956 to 0.3742,not reproduced
+Table D.2 European price gaps at 1m (%),0.2329 to 0.4316,0.0111 to 0.4319,not reproduced
+Table D.2 European price gaps at 3m (%),0.2357 to 2.4090,0.2952 to 2.6755,partially reproduced
+Table D.2 three-month down-and-out price gaps (%),2.7225 to 10.1835,3.0042 to 10.7794,partially reproduced
+Down-and-out gap growth from half a month to three months,1.75 to 5.13,1.41 to 5.69,partially reproduced
+Largest change of three-month down-and-out plug-in prices with exact inputs (%),at most 2.5,2.38,reproduced
 "Table D.3 Monte Carlo drags, entry by entry",72 entries,"72 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
 "Table D.3 plug-in drags, entry by entry",72 entries,"72 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
 "Table D.4 Monte Carlo drags, entry by entry",72 entries,"72 reproduced, 0 partially reproduced, 0 not reproduced",reproduced

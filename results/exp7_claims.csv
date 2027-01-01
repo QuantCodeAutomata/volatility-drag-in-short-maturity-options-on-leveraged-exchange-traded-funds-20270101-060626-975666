@@ -23,6 +23,8 @@ Leading plug-in price error of (A.8) at 0.5m (%),3.6 to 6.0,3.6 to 6.0,reproduce
 Leading plug-in price error of (A.8) at 1m (%),5.1 to 8.5,5.1 to 8.5,reproduced
 Leading plug-in price error of (A.8) at 3m (%),8.8 to 14.7,8.8 to 14.7,reproduced
 Table D.2 three-month lookback price gaps (%),7.6146 to 19.8040,7.6171 to 19.9120,reproduced
+Lookback gap growth from half a month to three months,1.76 to 3.02,1.78 to 3.00,reproduced
+Largest change of three-month lookback plug-in prices with exact inputs (%),at most 2.3,2.27,reproduced
 "Table D.5 Monte Carlo drags, entry by entry",72 entries,"72 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
 "Table D.5 plug-in drags, entry by entry",72 entries,"72 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
 "Table D.2 lookback price gaps, entry by entry",36 entries,"36 reproduced, 0 partially reproduced, 0 not reproduced",reproduced

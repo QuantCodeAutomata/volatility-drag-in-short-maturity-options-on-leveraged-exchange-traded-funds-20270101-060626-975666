@@ -96,7 +96,7 @@ def _count_claim(name: str, count: int, paper: int, total: int) -> dict:
 
 def claims_table(
     comparison: pd.DataFrame, ordering: pd.DataFrame, summary: pd.DataFrame,
-    halving: pd.DataFrame, gaps: pd.DataFrame,
+    halving: pd.DataFrame, gaps: pd.DataFrame, changes: pd.DataFrame,
 ) -> list[dict]:
     """Statements of Sections 5.4 and 6.3 next to the replication."""
     rows = summary[summary.monte_carlo == "this run"].set_index("maturity")
@@ -151,6 +151,12 @@ def claims_table(
     three = gaps[gaps.maturity == "3m"].max_gap_pct
     claims.append(range_claim("Table D.2 three-month lookback price gaps (%)", three,
                               7.6146, 19.8040))
+    claims.append(range_claim("Lookback gap growth from half a month to three months",
+                              drag.gap_growth(gaps, LOOKBACK), 1.76, 3.02, digits=2))
+    largest = changes.max_change_pct.max()
+    claims.append(claim(
+        "Largest change of three-month lookback plug-in prices with exact inputs (%)",
+        "at most 2.3", f"{largest:.2f}", bool(largest <= 2.3 + 0.05)))
     for title, verdicts in (("Table D.5 Monte Carlo drags", comparison.mc_verdict),
                             ("Table D.5 plug-in drags", comparison.app_verdict),
                             ("Table D.2 lookback price gaps", gaps.verdict)):
@@ -189,7 +195,9 @@ def main() -> None:
     ordering = save_table(ordering_check(comparison), "exp7_ordering")
     summary = save_table(error_summary(comparison), "exp7_error_summary")
     halving = save_table(halving_table(comparison, mc_drags), "exp7_halving")
-    claims = claims_table(comparison, ordering, summary, halving, gaps)
+    changes = save_table(drag.exact_input_changes(LOOKBACK, config.MATURITIES[-1]),
+                         "exp7_exact_input_changes")
+    claims = claims_table(comparison, ordering, summary, halving, gaps, changes)
     print(save_table(claims, "exp7_claims").to_string(index=False))
     plot_drags(comparison)
 
