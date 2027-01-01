@@ -1,0 +1,9 @@
+claim,paper,replication,verdict
+"Largest |coarse - fine| drag difference, LB, 1/1008 against 1/2016 (pp)",at most 0.0014,0.0017,not reproduced
+"Largest |coarse - fine| drag difference, DO, 1/1008 against 1/2016 (pp)",at most 0.0157,0.0070,reproduced
+"Largest |coarse - fine| drag difference, LB, 1/2016 against 1/4032 (pp)",at most 0.0012,0.0006,reproduced
+"Largest |coarse - fine| drag difference, DO, 1/2016 against 1/4032 (pp)",at most 0.0021,0.0054,not reproduced
+"Three-month plug-in error over the largest refinement difference, DO",at least 100,674,reproduced
+"Three-month plug-in error over the largest refinement difference, LB",at least 100,3980,reproduced
+"Table D.6 differences, entry by entry",36 entries,"34 reproduced, 0 partially reproduced, 2 not reproduced",not reproduced
+"Table D.6 standard errors, entry by entry",36 entries,"36 reproduced, 0 partially reproduced, 0 not reproduced",reproduced
