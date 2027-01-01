@@ -63,6 +63,13 @@ def test_drag_difference_changes_sign_with_the_correlation() -> None:
     assert (table.fourier_difference.to_numpy() > 0).tolist() == [True, False]
 
 
+def test_shared_stream_price_gaps_are_ordered_and_reproducible() -> None:
+    table = exp6.shared_stream_gaps(names=("SS-I", "H-I"), tags=(11,), n_paths=2000)
+    assert 0.0 < table.smallest_gap_pct.iloc[0] <= table.largest_gap_pct.iloc[0] < 10.0
+    again = exp6.shared_stream_gaps(names=("SS-I", "H-I"), tags=(11,), n_paths=2000)
+    pd.testing.assert_frame_equal(table, again)
+
+
 def test_lookback_comparison_and_ordering_terms() -> None:
     rows = [{"set": name, "maturity": label, "alpha": alpha, "payoff": "LB", "drag": 5.0,
              "se": 0.01}

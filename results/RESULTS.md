@@ -58,9 +58,9 @@ Brownian-bridge monitoring. Files: `exp3_claims.csv`, `exp3_mc_prices.csv`,
 |---|---|---|---|
 | European prices within 2.13 SE of Fourier, pooled SE | all 180 | 168 of 180, largest 3.07 | not reproduced |
 | Same, batch-mean SE | all 180 | 158 of 180, largest 4.96 | not reproduced |
-| Largest relative SE, European, pooled / batch-mean (%) | at most 0.24 | 0.237 / 0.317 | reproduced / partially reproduced |
-| Largest relative SE, down-and-out, pooled / batch-mean (%) | at most 0.32 | 0.314 / 0.364 | reproduced / partially reproduced |
-| Largest relative SE, lookback, pooled / batch-mean (%) | at most 0.14 | 0.134 / 0.201 | reproduced / partially reproduced |
+| Largest relative SE, European, pooled / batch-mean (%) | at most 0.24 | 0.237 / 0.317 | reproduced / not reproduced |
+| Largest relative SE, down-and-out, pooled / batch-mean (%) | at most 0.32 | 0.314 / 0.364 | reproduced / not reproduced |
+| Largest relative SE, lookback, pooled / batch-mean (%) | at most 0.14 | 0.134 / 0.201 | reproduced / not reproduced |
 | SS-I 3m European drag, alpha = 3 (%) | 11.9478 (SE 0.012) | 11.9289 (SE 0.012) | reproduced |
 | SS-I 3m European drag, alpha = -1 (%) | 13.9005 (SE 0.013) | 13.9172 (SE 0.013) | reproduced |
 
@@ -112,7 +112,7 @@ Plug-in drag (6.1), two-term expansion (5.5) and Monte Carlo drag. Files:
 `exp6_error_by_set.csv`, `exp6_error_summary.csv`, `exp6_ordering.csv`,
 `exp6_correlation_reversal.csv`, `exp6_price_gaps.csv`,
 `exp6_knockout_gap.csv`, `exp6_exact_input_changes.csv`,
-`exp6_drag_accuracy.png`.
+`exp6_shared_stream.csv`, `exp6_drag_accuracy.png`.
 
 | Check | Paper | Replication | Verdict |
 |---|---|---|---|
@@ -233,10 +233,11 @@ Differences from the reported results:
 - 2.13 standard error statement (Section 6.1): sampling variation, as shown by
   the further streams above. The batch-mean estimator from ten batches varies
   more than the pooled one on the same paths; the pooled relative SEs meet the
-  paper's bounds.
-- European 0.5m plug-in error: Monte Carlo noise. Against exact Fourier drags
-  the largest error is 0.0037 pp outside 3/2-II and 0.0096 pp in 3/2-II, and
-  against the printed Monte Carlo drags it is 0.0126 and 0.024 pp
+  paper's bounds and the batch-mean ones do not.
+- European 0.5m and 3m plug-in errors: Monte Carlo noise. At 0.5m the largest
+  error against exact Fourier drags is 0.0037 pp outside 3/2-II and 0.0096 pp in
+  3/2-II. Against the printed Monte Carlo drags the same approximations give
+  0.0126 and 0.024 pp at 0.5m, and 0.1092 to 0.6727 pp outside 3/2-II at 3m
   (`exp6_error_by_set.csv`).
 - Counts of cases where an expansion is closer than the plug-in: they depend on
   the Monte Carlo draw. With the printed Monte Carlo values and the same
@@ -248,6 +249,11 @@ Differences from the reported results:
   smallest 0.5m gap ranges from 0.033% to 0.096% and the largest from 0.235% to
   0.434% (`exp3_random_streams.csv`). All European entries and 33 of 36
   down-and-out entries still agree with the table.
+- Table D.2 European range at 0.5m: the paper does not say whether the parameter
+  sets share a random stream. With one stream shared by all six sets the gaps
+  spread by only 0.042 to 0.101 pp across sets and processes (0.060 pp in the
+  paper), while their level moves with the stream, from 0.063-0.113% to
+  0.227-0.281% over five streams (`exp6_shared_stream.csv`).
 - Table D.6: with four further streams the 3/2-I down-and-out entry ranges from
   -0.0012 to 0.0028 pp and the lookback entry of 1/2016 vs 1/4032 from 0.0004 to
   0.0010 pp; the 3/2-I lookback difference of 1/1008 vs 1/2016 ranges from

@@ -93,6 +93,9 @@ FOURIER_AGREEMENT_SE = 2.13
 # of Section 6 vary between random streams (not specified in the paper).
 MC_STREAM_TAGS = (11, 12, 13, 14, 15)
 
+# The same tags drive the check of Table D.2 at half a month with one stream
+# shared by all parameter sets (the paper does not say how sets are seeded).
+
 # ---------------------------------------------------------------------------
 # Drag ordering (Section 6.3)
 # ---------------------------------------------------------------------------

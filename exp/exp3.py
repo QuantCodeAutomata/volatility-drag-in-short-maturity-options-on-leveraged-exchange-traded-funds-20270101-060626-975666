@@ -106,7 +106,7 @@ def claims_table(prices: pd.DataFrame, drags: pd.DataFrame, check: pd.DataFrame)
             claims.append(claim(
                 f"Largest relative standard error, {payoff}, {label} (%)",
                 f"at most {bound:.2f}", f"{largest:.3f}",
-                verdict(largest, bound, rounding=0.005) if largest > bound else "reproduced"))
+                bool(largest <= bound + 0.005)))
     indexed = drags.set_index(["set", "alpha", "maturity", "payoff"])
     for alpha, paper in ((3.0, 11.9478), (-1.0, 13.9005)):
         row = indexed.loc[("SS-I", alpha, "3m", EUROPEAN)]

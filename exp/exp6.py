@@ -1,7 +1,8 @@
 """Experiment 6: percentage volatility drag of European and down-and-out calls
 (Sections 5 and 6.3, Tables D.2-D.4).
 
-Monte Carlo drags and prices are those saved by ``python -m exp.exp3``.
+Monte Carlo drags and prices are those saved by ``python -m exp.exp3``; the
+half-month price gaps are also simulated with one stream for all parameter sets.
 """
 
 from dataclasses import replace
@@ -14,8 +15,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src import config, drag, fourier
-from src.approximation import (DOWN_AND_OUT, EUROPEAN, european_drag_expansion,
+from src import config, drag, fourier, montecarlo
+from src.approximation import (DOWN_AND_OUT, EUROPEAN, PAYOFFS, european_drag_expansion,
                                european_ordering_term, percentage_drag)
 from src.models import PARAMETER_SETS, ModelParams
 from src.reporting import (RESULTS_DIR, claim, load_table, range_claim, save_table, verdict,
@@ -268,6 +269,34 @@ def plot_drags(comparisons: dict[str, pd.DataFrame]) -> None:
     plt.close(figure)
 
 
+def shared_stream_gaps(
+    names: tuple[str, ...] = config.PARAMETER_SET_NAMES,
+    tags: tuple[int, ...] = config.MC_STREAM_TAGS,
+    n_paths: int = config.MC_PATHS,
+) -> pd.DataFrame:
+    """Range over sets and processes of the half-month European price gaps of
+    Table D.2 when every parameter set uses the same random stream."""
+    tau = config.MATURITIES[0]
+    rows = []
+    for tag in tags:
+        key = montecarlo.seed_key(tag, PARAMETER_SETS[config.PARAMETER_SET_NAMES[0]])
+        gaps = []
+        for name in names:
+            params = PARAMETER_SETS[name]
+            moments = montecarlo.simulate_moments(
+                params, config.LEVERAGES, config.MC_DT, (tau,), n_paths, config.MC_BATCHES, key)
+            prices = montecarlo.price_estimates(moments)["price"][0]
+            european = prices[:, PAYOFFS.index(EUROPEAN)]
+            for j, process in enumerate(fourier.PROCESSES):
+                gaps.append(max(
+                    100.0 * abs(drag.approximate_price(params, alpha, process, EUROPEAN, tau)
+                                / european[a, j] - 1.0)
+                    for a, alpha in enumerate(config.LEVERAGES)))
+        rows.append({"stream": tag, "smallest_gap_pct": min(gaps), "largest_gap_pct": max(gaps),
+                     "paper_smallest_gap_pct": 0.2582, "paper_largest_gap_pct": 0.3177})
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     """Build the drag comparisons of both payoffs and save them with the claims."""
     mc_drags, mc_prices = load_table("exp3_mc_drags"), load_table("exp3_mc_prices")
@@ -290,6 +319,7 @@ def main() -> None:
               + table_claims(comparisons, gaps))
     print(save_table(claims, "exp6_claims").to_string(index=False))
     plot_drags(comparisons)
+    print(save_table(shared_stream_gaps(), "exp6_shared_stream").to_string(index=False))
 
 
 if __name__ == "__main__":
