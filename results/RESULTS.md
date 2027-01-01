@@ -250,8 +250,11 @@ Differences from the reported results:
   Across six streams the smallest 0.5m gap ranges from 0.033% to 0.096% (0.258%
   in the paper) and the largest from 0.235% to 0.434% (0.318%). At 3m the
   smallest ranges from 0.042% to 0.295% (0.236%) and the largest from 2.48% to
-  3.03% (2.409%, below all six). All European entries and 33 of 36 down-and-out
-  entries still agree with the table within their sampling error.
+  3.03% (2.409%, below all six). At 1m the smallest ranges from 0.011% to 0.155%
+  (0.233%, above all six) and the largest from 0.211% to 0.432% (0.432%). All
+  European entries and 33 of 36 down-and-out entries agree with the table within
+  their sampling error, but the cause of the range ends that lie outside all six
+  streams was not identified.
 - Table D.2 European range at 0.5m: the paper does not say whether the parameter
   sets share a random stream. With one stream shared by all six sets the gaps
   spread by only 0.042 to 0.101 pp across sets and processes (0.060 pp in the
