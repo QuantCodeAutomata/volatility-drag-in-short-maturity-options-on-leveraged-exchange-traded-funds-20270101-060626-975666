@@ -98,13 +98,15 @@ def claims_table(prices: pd.DataFrame, drags: pd.DataFrame, check: pd.DataFrame)
             f"all {len(check)} contracts",
             f"{(distance <= limit).sum()} of {len(check)}; largest {distance.max():.2f}",
             bool((distance <= limit).all())))
+    relative = {"pooled": 100 * prices.se_pooled / prices.price,
+                "batch-mean": prices.relative_se_pct}
     for payoff, bound in zip(PAYOFFS, (0.24, 0.32, 0.14)):
-        largest = prices[prices.payoff == payoff].relative_se_pct.max()
-        pooled = (100 * prices.se_pooled / prices.price)[prices.payoff == payoff].max()
-        claims.append(claim(
-            f"Largest relative standard error, {payoff} (%)", f"at most {bound:.2f}",
-            f"{pooled:.3f} (pooled), {largest:.3f} (batch means)",
-            verdict(pooled, bound, rounding=0.005) if pooled > bound else "reproduced"))
+        for label, errors in relative.items():
+            largest = errors[prices.payoff == payoff].max()
+            claims.append(claim(
+                f"Largest relative standard error, {payoff}, {label} (%)",
+                f"at most {bound:.2f}", f"{largest:.3f}",
+                verdict(largest, bound, rounding=0.005) if largest > bound else "reproduced"))
     indexed = drags.set_index(["set", "alpha", "maturity", "payoff"])
     for alpha, paper in ((3.0, 11.9478), (-1.0, 13.9005)):
         row = indexed.loc[("SS-I", alpha, "3m", EUROPEAN)]
