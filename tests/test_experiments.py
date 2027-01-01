@@ -70,6 +70,18 @@ def test_shared_stream_price_gaps_are_ordered_and_reproducible() -> None:
     pd.testing.assert_frame_equal(table, again)
 
 
+def test_stream_gap_spread_covers_only_differing_down_and_out_entries() -> None:
+    gaps = pd.DataFrame({
+        "set": ["SS-I", "H-I"], "maturity": ["0.5m", "0.5m"], "payoff": ["DO", "DO"],
+        "process": ["L", "L"], "max_gap_pct": [1.0, 1.0], "paper_max_gap_pct": [2.0, 1.0],
+        "verdict": ["partially reproduced", "reproduced"]})
+    table = exp6.stream_gap_spread(gaps, tags=(11,), n_paths=2000)
+    assert table["set"].tolist() == ["SS-I"]
+    row = table.iloc[0]
+    assert row.streams == 2
+    assert row.smallest_gap_pct <= row.mean_gap_pct <= row.largest_gap_pct
+
+
 def test_lookback_comparison_and_ordering_terms() -> None:
     rows = [{"set": name, "maturity": label, "alpha": alpha, "payoff": "LB", "drag": 5.0,
              "se": 0.01}

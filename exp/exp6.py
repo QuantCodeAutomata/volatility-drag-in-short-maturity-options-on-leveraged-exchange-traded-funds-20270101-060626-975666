@@ -269,6 +269,48 @@ def plot_drags(comparisons: dict[str, pd.DataFrame]) -> None:
     plt.close(figure)
 
 
+def largest_gap(params: ModelParams, prices: np.ndarray, payoff: str, process: str,
+                tau: float) -> float:
+    """Table D.2 entry: largest relative price gap over the leverage ratios (%),
+    from Monte Carlo prices of shape (leverages, payoffs, processes)."""
+    column = prices[:, PAYOFFS.index(payoff), fourier.PROCESSES.index(process)]
+    return max(
+        100.0 * abs(drag.approximate_price(params, alpha, process, payoff, tau) / price - 1.0)
+        for alpha, price in zip(config.LEVERAGES, column))
+
+
+def stream_gap_spread(
+    gaps: pd.DataFrame,
+    tags: tuple[int, ...] = config.MC_STREAM_TAGS,
+    n_paths: int = config.MC_PATHS,
+) -> pd.DataFrame:
+    """Range over further random streams of each down-and-out entry of Table D.2
+    that differs from the paper in the main run."""
+    missed = gaps[(gaps.payoff == DOWN_AND_OUT) & (gaps.verdict != "reproduced")]
+    taus = dict(zip(config.MATURITY_LABELS, config.MATURITIES))
+    rows = []
+    for name, entries in missed.groupby("set", sort=False):
+        params = PARAMETER_SETS[name]
+        prices = []
+        for tag in tags:
+            moments = montecarlo.simulate_moments(
+                params, config.LEVERAGES, config.MC_DT, config.MATURITIES, n_paths,
+                config.MC_BATCHES, montecarlo.seed_key(tag, params))
+            prices.append(montecarlo.price_estimates(moments)["price"])
+        for entry in entries.itertuples():
+            t = config.MATURITY_LABELS.index(entry.maturity)
+            values = [entry.max_gap_pct] + [
+                largest_gap(params, stream[t], entry.payoff, entry.process, taus[entry.maturity])
+                for stream in prices]
+            rows.append({
+                "set": name, "maturity": entry.maturity, "process": entry.process,
+                "streams": len(values), "main_gap_pct": entry.max_gap_pct,
+                "smallest_gap_pct": min(values), "mean_gap_pct": np.mean(values),
+                "largest_gap_pct": max(values), "standard_deviation": np.std(values, ddof=1),
+                "paper_gap_pct": entry.paper_max_gap_pct})
+    return pd.DataFrame(rows)
+
+
 def shared_stream_gaps(
     names: tuple[str, ...] = config.PARAMETER_SET_NAMES,
     tags: tuple[int, ...] = config.MC_STREAM_TAGS,
@@ -286,12 +328,8 @@ def shared_stream_gaps(
             moments = montecarlo.simulate_moments(
                 params, config.LEVERAGES, config.MC_DT, (tau,), n_paths, config.MC_BATCHES, key)
             prices = montecarlo.price_estimates(moments)["price"][0]
-            european = prices[:, PAYOFFS.index(EUROPEAN)]
-            for j, process in enumerate(fourier.PROCESSES):
-                gaps.append(max(
-                    100.0 * abs(drag.approximate_price(params, alpha, process, EUROPEAN, tau)
-                                / european[a, j] - 1.0)
-                    for a, alpha in enumerate(config.LEVERAGES)))
+            gaps += [largest_gap(params, prices, EUROPEAN, process, tau)
+                     for process in fourier.PROCESSES]
         rows.append({"stream": tag, "smallest_gap_pct": min(gaps), "largest_gap_pct": max(gaps),
                      "paper_smallest_gap_pct": 0.2582, "paper_largest_gap_pct": 0.3177})
     return pd.DataFrame(rows)
@@ -320,6 +358,7 @@ def main() -> None:
     print(save_table(claims, "exp6_claims").to_string(index=False))
     plot_drags(comparisons)
     print(save_table(shared_stream_gaps(), "exp6_shared_stream").to_string(index=False))
+    print(save_table(stream_gap_spread(gaps), "exp6_stream_gap_spread").to_string(index=False))
 
 
 if __name__ == "__main__":

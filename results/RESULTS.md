@@ -112,7 +112,7 @@ Plug-in drag (6.1), two-term expansion (5.5) and Monte Carlo drag. Files:
 `exp6_error_by_set.csv`, `exp6_error_summary.csv`, `exp6_ordering.csv`,
 `exp6_correlation_reversal.csv`, `exp6_price_gaps.csv`,
 `exp6_knockout_gap.csv`, `exp6_exact_input_changes.csv`,
-`exp6_shared_stream.csv`, `exp6_drag_accuracy.png`.
+`exp6_shared_stream.csv`, `exp6_stream_gap_spread.csv`, `exp6_drag_accuracy.png`.
 
 | Check | Paper | Replication | Verdict |
 |---|---|---|---|
@@ -254,6 +254,16 @@ Differences from the reported results:
   spread by only 0.042 to 0.101 pp across sets and processes (0.060 pp in the
   paper), while their level moves with the stream, from 0.063-0.113% to
   0.227-0.281% over five streams (`exp6_shared_stream.csv`).
+- Table D.2 down-and-out entries marked partially reproduced: all three are H-I.
+  Over six streams the three-month no-drag entry ranges from 6.11% to 6.96%,
+  which contains the table value 6.31%. The two half-month table values (1.116%
+  and 1.230%) lie 0.04 pp below the smallest of the six streams (1.160% and
+  1.266%), 1.4 standard deviations below their mean
+  (`exp6_stream_gap_spread.csv`). The gap between the two streams' levels is
+  compatible with sampling error, but a cause was not isolated. The growth of
+  the gap from half a month to three months has its minimum in 3/2-II, and its
+  lower end ranges from 1.41 to 1.61 over six streams against 1.75 in the paper;
+  the cause was not identified.
 - Table D.6: sampling noise of the paired differences. Measured in combined
   standard errors of this and the printed estimate, the 36 differences from the
   table have mean 0.08, standard deviation 1.07 and two values beyond 1.96 (1.8
