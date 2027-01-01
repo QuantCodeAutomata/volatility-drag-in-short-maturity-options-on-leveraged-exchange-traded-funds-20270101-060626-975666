@@ -1,0 +1,73 @@
+payoff,monte_carlo,set,maturity,max_app_error_pp
+EU,this run,SS-I,0.5m,0.006162818103
+EU,this run,SS-I,1m,0.008398452759
+EU,this run,SS-I,3m,0.1279918907
+EU,this run,SS-II,0.5m,0.02928352637
+EU,this run,SS-II,1m,0.02580493898
+EU,this run,SS-II,3m,0.5580758176
+EU,this run,H-I,0.5m,0.007866464359
+EU,this run,H-I,1m,0.007109652311
+EU,this run,H-I,3m,0.2344934636
+EU,this run,H-II,0.5m,0.01550402801
+EU,this run,H-II,1m,0.0111509105
+EU,this run,H-II,3m,0.662522835
+EU,this run,3/2-I,0.5m,0.004570298369
+EU,this run,3/2-I,1m,0.0332520628
+EU,this run,3/2-I,3m,0.4590645204
+EU,this run,3/2-II,0.5m,0.0164920421
+EU,this run,3/2-II,1m,0.1497160775
+EU,this run,3/2-II,3m,3.436736927
+EU,printed,SS-I,0.5m,0.0095
+EU,printed,SS-I,1m,0.0328
+EU,printed,SS-I,3m,0.1092
+EU,printed,SS-II,0.5m,0.0126
+EU,printed,SS-II,1m,0.056
+EU,printed,SS-II,3m,0.5974
+EU,printed,H-I,0.5m,0.0086
+EU,printed,H-I,1m,0.0367
+EU,printed,H-I,3m,0.279
+EU,printed,H-II,0.5m,0.0117
+EU,printed,H-II,1m,0.0486
+EU,printed,H-II,3m,0.6727
+EU,printed,3/2-I,0.5m,0.0089
+EU,printed,3/2-I,1m,0.0375
+EU,printed,3/2-I,3m,0.4762
+EU,printed,3/2-II,0.5m,0.024
+EU,printed,3/2-II,1m,0.1941
+EU,printed,3/2-II,3m,3.4075
+DO,this run,SS-I,0.5m,0.1132257344
+DO,this run,SS-I,1m,0.4767561957
+DO,this run,SS-I,3m,2.153839871
+DO,this run,SS-II,0.5m,0.430930512
+DO,this run,SS-II,1m,1.339890314
+DO,this run,SS-II,3m,4.686207567
+DO,this run,H-I,0.5m,0.09648324517
+DO,this run,H-I,1m,0.4453533318
+DO,this run,H-I,3m,2.102709212
+DO,this run,H-II,0.5m,0.3008391256
+DO,this run,H-II,1m,0.8969811812
+DO,this run,H-II,3m,3.419381475
+DO,this run,3/2-I,0.5m,0.09052214908
+DO,this run,3/2-I,1m,0.3682614213
+DO,this run,3/2-I,3m,1.494428424
+DO,this run,3/2-II,0.5m,0.3033106306
+DO,this run,3/2-II,1m,0.912688068
+DO,this run,3/2-II,3m,1.477412016
+DO,printed,SS-I,0.5m,0.111
+DO,printed,SS-I,1m,0.4641
+DO,printed,SS-I,3m,2.1391
+DO,printed,SS-II,0.5m,0.4528
+DO,printed,SS-II,1m,1.329
+DO,printed,SS-II,3m,4.6403
+DO,printed,H-I,0.5m,0.106
+DO,printed,H-I,1m,0.4543
+DO,printed,H-I,3m,2.1906
+DO,printed,H-II,0.5m,0.3179
+DO,printed,H-II,1m,0.9267
+DO,printed,H-II,3m,3.4328
+DO,printed,3/2-I,0.5m,0.0863
+DO,printed,3/2-I,1m,0.3686
+DO,printed,3/2-I,3m,1.5196
+DO,printed,3/2-II,0.5m,0.3229
+DO,printed,3/2-II,1m,0.9268
+DO,printed,3/2-II,3m,1.443

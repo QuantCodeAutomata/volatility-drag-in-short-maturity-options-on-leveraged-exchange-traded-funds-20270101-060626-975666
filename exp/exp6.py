@@ -94,6 +94,20 @@ def error_summary(comparisons: dict[str, pd.DataFrame]) -> pd.DataFrame:
     return pd.DataFrame(records)
 
 
+def error_by_set(comparisons: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Largest plug-in drag error of every set and maturity, against this run's
+    Monte Carlo drags and against the paper's printed values."""
+    frames = []
+    for payoff, comparison in comparisons.items():
+        for source, frame in (("this run", comparison),
+                              ("printed", drag.with_printed_values(comparison))):
+            maxima = frame.groupby(["set", "maturity"], sort=False).app_error.max()
+            frames.append(maxima.rename("max_app_error_pp").reset_index()
+                          .assign(payoff=payoff, monte_carlo=source))
+    columns = ["payoff", "monte_carlo", "set", "maturity", "max_app_error_pp"]
+    return pd.concat(frames, ignore_index=True)[columns]
+
+
 def _value_claim(name: str, value: float, paper: float, digits: int = 4) -> dict:
     return claim(name, f"{paper:.{digits}f}", f"{value:.{digits}f}",
                  verdict(value, paper, rounding=_ROUNDING[digits]))
@@ -232,6 +246,7 @@ def main() -> None:
     ordering = save_table(ordering_check(comparisons), "exp6_ordering")
     reversal = save_table(correlation_reversal(), "exp6_correlation_reversal")
     summary = save_table(error_summary(comparisons), "exp6_error_summary")
+    save_table(error_by_set(comparisons), "exp6_error_by_set")
     print(save_table(knockout_gap(comparisons), "exp6_knockout_gap").to_string(index=False))
     claims = (_error_claims(comparisons, summary)
               + _ordering_claims(comparisons, ordering, reversal)
