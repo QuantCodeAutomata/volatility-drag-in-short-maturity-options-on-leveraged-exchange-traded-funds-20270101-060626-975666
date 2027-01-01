@@ -94,6 +94,10 @@ FOURIER_AGREEMENT_SE = 2.13
 # also drive the half-month check of Table D.2 with one stream for all sets.
 MC_STREAM_TAGS = (11, 12, 13, 14, 15)
 
+# Seed tags of the independent runs for the spread of the down-and-out gap growth
+# of Table D.2 (not specified in the paper).
+MC_GROWTH_STREAM_TAGS = tuple(range(11, 31))
+
 # ---------------------------------------------------------------------------
 # Drag ordering (Section 6.3)
 # ---------------------------------------------------------------------------

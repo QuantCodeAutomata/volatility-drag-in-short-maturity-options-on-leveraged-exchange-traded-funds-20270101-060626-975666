@@ -112,7 +112,8 @@ Plug-in drag (6.1), two-term expansion (5.5) and Monte Carlo drag. Files:
 `exp6_error_by_set.csv`, `exp6_error_summary.csv`, `exp6_ordering.csv`,
 `exp6_correlation_reversal.csv`, `exp6_price_gaps.csv`,
 `exp6_knockout_gap.csv`, `exp6_exact_input_changes.csv`,
-`exp6_shared_stream.csv`, `exp6_stream_gap_spread.csv`, `exp6_drag_accuracy.png`.
+`exp6_shared_stream.csv`, `exp6_stream_gap_spread.csv`,
+`exp6_gap_growth_spread.csv`, `exp6_drag_accuracy.png`.
 
 | Check | Paper | Replication | Verdict |
 |---|---|---|---|
@@ -244,11 +245,13 @@ Differences from the reported results:
   approximations the counts are 42 of 72 (35 and 7) for down-and-out and 71 of
   72 for lookback calls, as in the paper (`exp6_error_summary.csv`,
   `exp7_error_summary.csv`).
-- Table D.2 ranges: these gaps are measured against Monte Carlo prices. The
-  European ones are of the size of the Monte Carlo error; across six streams the
-  smallest 0.5m gap ranges from 0.033% to 0.096% and the largest from 0.235% to
-  0.434% (`exp3_random_streams.csv`). All European entries and 33 of 36
-  down-and-out entries still agree with the table.
+- Table D.2 ranges: these gaps are measured against Monte Carlo prices, and the
+  European range ends move with the random stream (`exp3_random_streams.csv`).
+  Across six streams the smallest 0.5m gap ranges from 0.033% to 0.096% (0.258%
+  in the paper) and the largest from 0.235% to 0.434% (0.318%). At 3m the
+  smallest ranges from 0.042% to 0.295% (0.236%) and the largest from 2.48% to
+  3.03% (2.409%, below all six). All European entries and 33 of 36 down-and-out
+  entries still agree with the table within their sampling error.
 - Table D.2 European range at 0.5m: the paper does not say whether the parameter
   sets share a random stream. With one stream shared by all six sets the gaps
   spread by only 0.042 to 0.101 pp across sets and processes (0.060 pp in the
@@ -260,10 +263,16 @@ Differences from the reported results:
   and 1.230%) lie 0.04 pp below the smallest of the six streams (1.160% and
   1.266%), 1.4 standard deviations below their mean
   (`exp6_stream_gap_spread.csv`). The gap between the two streams' levels is
-  compatible with sampling error, but a cause was not isolated. The growth of
-  the gap from half a month to three months has its minimum in 3/2-II, and its
-  lower end ranges from 1.41 to 1.61 over six streams against 1.75 in the paper;
-  the cause was not identified.
+  compatible with sampling error, but a cause was not isolated.
+- Table D.2 down-and-out gap growth: the lower end (1.41, against 1.75 in the
+  paper) is the fund entry of 3/2-II. Over 20 further streams this ratio has
+  mean 1.43 and ranges from 1.20 to 1.62, so sampling error of the Monte Carlo
+  reference does not account for the difference; the no-drag entry of 3/2-II has
+  mean 1.73 and ranges from 1.49 to 1.96, which contains the table ratio 1.76
+  (`exp6_gap_growth_spread.csv`). Each of the two fund table entries is within
+  two standard deviations of its mean over these streams (1.99% against 2.20% at
+  0.5m, 3.48% against 3.13% at 3m), on opposite sides. The cause was not
+  identified.
 - Table D.6: sampling noise of the paired differences. Measured in combined
   standard errors of this and the printed estimate, the 36 differences from the
   table have mean 0.08, standard deviation 1.07 and two values beyond 1.96 (1.8

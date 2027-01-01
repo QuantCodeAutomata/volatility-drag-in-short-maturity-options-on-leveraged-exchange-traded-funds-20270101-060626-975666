@@ -311,6 +311,30 @@ def stream_gap_spread(
     return pd.DataFrame(rows)
 
 
+def gap_growth_spread(
+    name: str,
+    tags: tuple[int, ...] = config.MC_GROWTH_STREAM_TAGS,
+    n_paths: int = config.MC_PATHS,
+) -> pd.DataFrame:
+    """Down-and-out gap growth from half a month to three months of one parameter
+    set over independent random streams."""
+    params = PARAMETER_SETS[name]
+    taus = (config.MATURITIES[0], config.MATURITIES[-1])
+    rows = []
+    for tag in tags:
+        moments = montecarlo.simulate_moments(
+            params, config.LEVERAGES, config.MC_DT, taus, n_paths, config.MC_BATCHES,
+            montecarlo.seed_key(tag, params))
+        prices = montecarlo.price_estimates(moments)["price"]
+        for process in fourier.PROCESSES:
+            short, long = (largest_gap(params, prices[t], DOWN_AND_OUT, process, tau)
+                           for t, tau in enumerate(taus))
+            rows.append({"set": name, "stream": tag, "process": process,
+                         "half_month_gap_pct": short, "three_month_gap_pct": long,
+                         "growth": long / short})
+    return pd.DataFrame(rows)
+
+
 def shared_stream_gaps(
     names: tuple[str, ...] = config.PARAMETER_SET_NAMES,
     tags: tuple[int, ...] = config.MC_STREAM_TAGS,
@@ -359,6 +383,8 @@ def main() -> None:
     plot_drags(comparisons)
     print(save_table(shared_stream_gaps(), "exp6_shared_stream").to_string(index=False))
     print(save_table(stream_gap_spread(gaps), "exp6_stream_gap_spread").to_string(index=False))
+    slowest = drag.gap_growth(gaps, DOWN_AND_OUT).idxmin()[0]
+    print(save_table(gap_growth_spread(slowest), "exp6_gap_growth_spread").to_string(index=False))
 
 
 if __name__ == "__main__":

@@ -94,6 +94,12 @@ def test_stream_gap_spread_covers_only_differing_down_and_out_entries() -> None:
     assert row.smallest_gap_pct <= row.mean_gap_pct <= row.largest_gap_pct
 
 
+def test_gap_growth_spread_is_the_ratio_of_the_two_maturities() -> None:
+    table = exp6.gap_growth_spread("SS-I", tags=(11, 12), n_paths=2000)
+    assert table.process.tolist() == ["L", "ND", "L", "ND"]
+    np.testing.assert_allclose(table.growth, table.three_month_gap_pct / table.half_month_gap_pct)
+
+
 def test_lookback_comparison_and_ordering_terms() -> None:
     rows = [{"set": name, "maturity": label, "alpha": alpha, "payoff": "LB", "drag": 5.0,
              "se": 0.01}
